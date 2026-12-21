@@ -1,0 +1,2434 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>독서 모임 책장</title>
+<style>
+:root {
+  color-scheme: light;
+  --ground: #FAF9F6;
+  --card: rgb(255 255 255 / .52);
+  --surface: rgb(255 255 255 / .86);
+  --fill: rgb(243 240 232 / .66);
+  --text: #23211E;
+  --quiet: #666159;
+  --faint: #989288;
+  --line: rgb(120 110 94 / .14);
+  --key: #2B2823;
+  --on-key: #FAF9F5;
+  --shelf-top: rgb(255 255 255 / .78);
+  --shelf-face: rgb(225 220 210 / .56);
+  --shelf-shadow: rgb(62 52 38 / .10);
+  --danger: #B8423D;
+  --sheet-shadow: 0 16px 40px rgb(40 34 26 / .15);
+  --r-card: 18px;
+  --r-in: 12px;
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--ground);
+  color: var(--text);
+  font-family: Pretendard, system-ui, -apple-system, sans-serif;
+  font-variant-numeric: tabular-nums;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+  min-height: 100%;
+  overflow-x: hidden;
+}
+
+/* Soft airy ambient color washes so frosted translucency subtly reads through */
+body {
+  background-color: #FAF9F6;
+  background-image:
+    radial-gradient(ellipse 68% 42% at 14% 12%, rgb(219 230 239 / .58), transparent 72%),
+    radial-gradient(ellipse 58% 38% at 88% 22%, rgb(240 226 228 / .52), transparent 70%),
+    radial-gradient(ellipse 64% 44% at 50% 82%, rgb(226 235 226 / .46), transparent 74%),
+    linear-gradient(180deg, #FCFBFA 0%, #F7F5F0 100%);
+  padding-bottom: calc(88px + env(safe-area-inset-bottom));
+}
+
+.wrap {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: calc(20px + env(safe-area-inset-top)) 16px 24px;
+}
+
+/* Header with subtle library hairline */
+.head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 14px;
+  margin-bottom: 14px;
+  border-bottom: 1px solid var(--line);
+}
+
+.title-btn {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  padding: 2px 0;
+  text-align: left;
+  color: var(--text);
+  cursor: pointer;
+  min-height: 44px;
+}
+
+.title {
+  margin: 0;
+  font-family: "Hahmlet", Georgia, serif;
+  font-size: 25px;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.22;
+}
+
+.sub {
+  margin: 5px 0 0;
+  font-family: "Hahmlet", Georgia, serif;
+  font-size: 13px;
+  color: var(--quiet);
+}
+
+.btn-key {
+  appearance: none;
+  border: 0;
+  background: var(--key);
+  color: var(--on-key);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: transform 120ms ease-out;
+  white-space: nowrap;
+}
+.btn-key:active { transform: scale(.96); }
+
+/* Quiet frosted segmented tabs */
+.tabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  background: rgb(255 255 255 / .46);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgb(255 255 255 / .72);
+  border-radius: 14px;
+  padding: 4px;
+  gap: 4px;
+  margin-bottom: 14px;
+  box-shadow: 0 4px 16px rgb(45 40 32 / .05);
+}
+
+.tab-btn {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--quiet);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  min-height: 40px;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: background 150ms ease-out, color 150ms ease-out;
+}
+.tab-btn.active {
+  background: rgb(255 255 255 / .86);
+  color: var(--text);
+  box-shadow: 0 2px 8px rgb(40 34 26 / .07);
+}
+
+/* Filter row */
+.filter-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+}
+
+.pills {
+  display: flex;
+  gap: 6px;
+}
+
+.pill {
+  appearance: none;
+  border: 0;
+  background: var(--fill);
+  color: var(--quiet);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  min-height: 36px;
+  padding: 0 13px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: transform 120ms ease-out;
+}
+.pill.active {
+  background: var(--key);
+  color: var(--on-key);
+}
+.pill:active { transform: scale(.96); }
+
+.summary-inline {
+  font-size: 13px;
+  color: var(--quiet);
+}
+.summary-inline strong {
+  color: var(--text);
+  font-weight: 700;
+}
+
+/* Calm frosted panel card */
+.card {
+  background: transparent;
+  border-radius: var(--r-card);
+  padding: 12px 0;
+  margin-bottom: 12px;
+}
+
+.card.frosted {
+  background: rgb(255 255 255 / .62);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  border: 1px solid rgb(255 255 255 / .78);
+  padding: 14px 16px;
+  box-shadow: 0 8px 24px rgb(45 40 32 / .05);
+}
+
+/* ===== ANALOG LIGHT-OAK BOOKSHELF (UNIFORM HEIGHT) ===== */
+.shelf-unit {
+  margin-bottom: 28px;
+}
+.shelf-unit:last-child {
+  margin-bottom: 6px;
+}
+
+.shelf-books {
+  display: flex;
+  align-items: flex-end;
+  gap: 5px;
+  padding: 6px 8px 0;
+}
+
+/* Frosted acrylic + warm paper shelf plank */
+.shelf-line {
+  height: 11px;
+  background: linear-gradient(180deg, rgb(255 255 255 / .82) 0%, rgb(228 224 216 / .52) 100%);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgb(255 255 255 / .76);
+  border-radius: 3px 3px 5px 5px;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / .9),
+    0 8px 18px -4px rgb(55 48 38 / .13);
+  position: relative;
+}
+
+.spine {
+  appearance: none;
+  border: 1px solid rgb(255 255 255 / .68);
+  border-bottom: 0;
+  margin: 0;
+  padding: 0;
+  height: 164px; /* Exact uniform height for every book */
+  flex: 0 0 auto;
+  border-radius: 5px 5px 1px 1px;
+  color: #24211D;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  position: relative;
+  overflow: hidden;
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  box-shadow:
+    inset 3px 0 6px rgb(255 255 255 / .65),
+    inset -3px 0 6px rgb(0 0 0 / .04),
+    0 4px 10px rgb(45 40 32 / .07);
+  transition: transform 150ms cubic-bezier(.22, 1, .36, 1), box-shadow 150ms ease-out;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* Subtle translucent tracing-paper sheen */
+.spine::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, rgb(255 255 255 / .46) 0%, rgb(255 255 255 / .08) 38%, transparent 62%, rgb(255 255 255 / .24) 100%);
+  pointer-events: none;
+}
+
+.spine:active {
+  transform: translateY(-9px);
+  box-shadow:
+    inset 3px 0 6px rgb(255 255 255 / .7),
+    0 12px 22px rgb(45 40 32 / .14);
+}
+
+.spine-month {
+  width: 100%;
+  text-align: center;
+  padding: 5px 0 4px;
+  margin-top: 6px;
+  font-family: "JetBrains Mono", Pretendard, monospace;
+  font-size: 9.5px;
+  font-weight: 600;
+  color: rgb(36 33 29 / .62);
+  border-top: 1px solid rgb(36 33 29 / .12);
+  border-bottom: 1px solid rgb(36 33 29 / .09);
+  letter-spacing: -0.02em;
+}
+
+.spine-title {
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+  font-family: "Hahmlet", Georgia, serif;
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: 0.02em;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  max-height: 104px;
+  padding: 2px 0;
+}
+
+.spine-title.sm {
+  font-size: 10.5px;
+  letter-spacing: -0.02em;
+}
+
+/* Cream library call-number sticker at foot of spine */
+.spine-score {
+  margin-bottom: 7px;
+  padding: 2px 5px;
+  background: rgb(255 253 248 / .78);
+  border-radius: 3px;
+  font-family: "JetBrains Mono", Pretendard, monospace;
+  font-size: 9.5px;
+  font-weight: 700;
+  color: #3B352C;
+  box-shadow: 0 1px 1px rgb(0 0 0 / .06);
+}
+
+.spine-dot {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #5E5649;
+  position: absolute;
+  top: 2px;
+  right: 4px;
+}
+
+.ghost-spine {
+  appearance: none;
+  border: 1.5px dashed #CFC6B7;
+  background: rgb(255 255 255 / .5);
+  color: var(--quiet);
+  height: 164px;
+  width: 44px;
+  flex: 0 0 auto;
+  border-radius: 4px 4px 1px 1px;
+  cursor: pointer;
+  font-family: "Hahmlet", Georgia, serif;
+  font-size: 18px;
+  font-weight: 400;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 120ms ease-out, background 120ms ease-out;
+}
+.ghost-spine:active {
+  transform: translateY(-4px);
+  background: #FFFFFF;
+}
+
+.shelf-caption {
+  margin: 12px 2px 0;
+  font-size: 12.5px;
+  color: var(--quiet);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* List view */
+.list-row {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  width: 100%;
+  padding: 12px 2px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  text-align: left;
+  cursor: pointer;
+  min-height: 48px;
+  color: var(--text);
+}
+.list-row:active { opacity: .65; }
+
+.list-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  flex: 1;
+}
+
+.color-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.list-title {
+  font-size: 15px;
+  font-weight: 600;
+  margin: 0;
+}
+
+.list-meta {
+  font-size: 12.5px;
+  color: var(--quiet);
+  margin: 2px 0 0;
+}
+
+.list-score {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text);
+  flex-shrink: 0;
+}
+
+/* View toggle link */
+.text-btn {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--quiet);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 8px 4px;
+  cursor: pointer;
+  min-height: 36px;
+}
+
+/* Quotes */
+.quote-block {
+  padding: 14px 2px;
+  cursor: pointer;
+  width: 100%;
+  appearance: none;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  color: var(--text);
+}
+.quote-block:active { opacity: .65; }
+
+.quote-text {
+  margin: 0;
+  font-family: "Hahmlet", Georgia, serif;
+  font-size: 15px;
+  line-height: 1.68;
+}
+
+.quote-meta {
+  margin: 6px 0 0;
+  font-size: 12.5px;
+  color: var(--quiet);
+}
+
+/* Plan & Vote */
+.section-title {
+  margin: 0 0 12px;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+
+.goal-row {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  width: 100%;
+  padding: 10px 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  text-align: left;
+  cursor: pointer;
+  color: var(--text);
+  min-height: 44px;
+}
+
+.chk {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  border: 1.5px solid var(--quiet);
+  flex-shrink: 0;
+  margin-top: 1px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--on-key);
+}
+.goal-row.done .chk {
+  background: var(--key);
+  border-color: var(--key);
+}
+.goal-row.done .goal-main {
+  text-decoration: line-through;
+  color: var(--quiet);
+}
+.goal-main { font-size: 14.5px; font-weight: 600; line-height: 1.4; }
+.goal-sub { font-size: 12.5px; color: var(--quiet); margin-top: 2px; }
+
+.vote-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 0;
+}
+.vote-title { font-size: 14.5px; font-weight: 600; margin: 0; }
+.vote-sub { font-size: 12.5px; color: var(--quiet); margin-top: 2px; }
+
+.vote-btn {
+  appearance: none;
+  border: 0;
+  background: var(--fill);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  min-height: 38px;
+  min-width: 56px;
+  padding: 0 12px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+.vote-btn.voted {
+  background: var(--key);
+  color: var(--on-key);
+}
+
+.del-x {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--faint);
+  min-width: 34px;
+  min-height: 34px;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.inline-form {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+  flex-wrap: wrap;
+}
+
+.input, .textarea, .select {
+  appearance: none;
+  border: 0;
+  background: var(--fill);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 14.5px;
+  border-radius: var(--r-in);
+  padding: 11px 13px;
+  min-height: 44px;
+  width: 100%;
+  outline: none;
+}
+.input:focus, .textarea:focus, .select:focus {
+  box-shadow: 0 0 0 2px var(--key);
+}
+.textarea {
+  min-height: 80px;
+  resize: vertical;
+  line-height: 1.5;
+}
+
+.btn-fill {
+  appearance: none;
+  border: 0;
+  background: var(--fill);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: var(--r-in);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.btn-fill:active { transform: scale(.97); }
+
+/* Foot link */
+.foot {
+  margin-top: 20px;
+  text-align: center;
+}
+.foot a {
+  font-size: 13px;
+  color: var(--quiet);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  display: inline-block;
+  padding: 10px 6px;
+}
+
+/* Modal Sheet */
+.backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgb(0 0 0 / .42);
+  display: none;
+  align-items: flex-end;
+  justify-content: center;
+  z-index: 50;
+}
+.backdrop.open { display: flex; }
+
+.sheet {
+  width: 100%;
+  max-width: 560px;
+  max-height: 92vh;
+  background: rgb(252 251 248 / .88);
+  -webkit-backdrop-filter: blur(22px);
+  backdrop-filter: blur(22px);
+  border: 1px solid rgb(255 255 255 / .8);
+  color: var(--text);
+  border-radius: 24px 24px 0 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: var(--sheet-shadow);
+}
+
+@media (min-width: 640px) {
+  .backdrop { align-items: center; padding: 20px; }
+  .sheet { border-radius: 24px; max-height: 86vh; }
+}
+
+.sheet-head {
+  padding: 16px 18px 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.sheet-title {
+  margin: 0;
+  font-family: "Hahmlet", Georgia, serif;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.sheet-body {
+  padding: 8px 18px calc(24px + env(safe-area-inset-bottom));
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Read-first Book Record view */
+.record-hero {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  margin-bottom: 18px;
+}
+
+.record-cover {
+  width: 64px;
+  height: 92px;
+  border-radius: 6px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #1F2429;
+  font-size: 11px;
+  font-weight: 600;
+  text-align: center;
+  padding: 6px;
+  overflow: hidden;
+}
+.record-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.record-meta-title {
+  margin: 0;
+  font-family: "Hahmlet", Georgia, serif;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+}
+
+.record-meta-sub {
+  margin: 5px 0 0;
+  font-size: 13px;
+  color: var(--quiet);
+}
+
+.record-score-pill {
+  display: inline-block;
+  margin-top: 8px;
+  background: var(--fill);
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.rec-sec {
+  margin-top: 18px;
+}
+
+.rec-label {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--quiet);
+  margin: 0 0 8px;
+}
+
+.rec-box {
+  background: #F6F3EC;
+  border: 1px solid #EAE4D8;
+  border-radius: var(--r-in);
+  padding: 12px 13px;
+  font-family: "Hahmlet", Georgia, serif;
+  font-size: 14px;
+  line-height: 1.62;
+  white-space: pre-wrap;
+  margin-bottom: 8px;
+}
+
+.rec-empty {
+  font-size: 13.5px;
+  color: var(--faint);
+  margin: 0;
+}
+
+.comment-item {
+  background: var(--fill);
+  border-radius: var(--r-in);
+  padding: 10px 12px;
+  margin-bottom: 8px;
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  align-items: flex-start;
+}
+
+.comment-text {
+  font-size: 14px;
+  line-height: 1.5;
+  margin: 0;
+  white-space: pre-wrap;
+}
+
+.comment-meta {
+  font-size: 12px;
+  color: var(--quiet);
+  margin-top: 3px;
+}
+
+/* Per-question member answers */
+.topic-card {
+  background: var(--fill);
+  border-radius: var(--r-in);
+  padding: 13px 13px 12px;
+  margin-bottom: 10px;
+}
+
+.topic-q {
+  margin: 0 0 10px;
+  font-size: 14.5px;
+  font-weight: 600;
+  line-height: 1.48;
+  color: var(--text);
+}
+
+.ans-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin-bottom: 9px;
+}
+
+.ans-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  background: var(--card);
+  border-radius: 10px;
+  padding: 8px 10px;
+  cursor: pointer;
+}
+
+.ans-name {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text);
+  flex: 0 0 36px;
+  padding-top: 2px;
+}
+
+.ans-text {
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: var(--text);
+  white-space: pre-wrap;
+  flex: 1;
+  min-width: 0;
+}
+
+.member-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.m-chip {
+  appearance: none;
+  border: 0;
+  background: var(--card);
+  color: var(--quiet);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  min-height: 34px;
+  padding: 0 11px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: transform 120ms ease-out;
+}
+.m-chip:active { transform: scale(.96); }
+.m-chip.active {
+  background: var(--key);
+  color: var(--on-key);
+}
+.m-chip.filled {
+  color: var(--text);
+}
+
+.ans-editor {
+  margin-top: 9px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ans-editor .textarea {
+  background: var(--card);
+  min-height: 68px;
+  font-size: 14px;
+  padding: 10px 12px;
+}
+
+.ans-editor-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+/* Edit form fields */
+.field { margin-bottom: 14px; }
+.field label {
+  display: block;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--quiet);
+  margin-bottom: 6px;
+}
+.row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+.swatches { display: flex; gap: 9px; flex-wrap: wrap; }
+.swatch {
+  appearance: none;
+  border: 2px solid transparent;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  cursor: pointer;
+}
+.swatch.active {
+  box-shadow: 0 0 0 2px var(--card), 0 0 0 4px var(--key);
+}
+
+.btn-full {
+  width: 100%;
+  min-height: 48px;
+  border-radius: var(--r-in);
+  margin-top: 8px;
+}
+
+.btn-danger {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--danger);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  width: 100%;
+  min-height: 44px;
+  margin-top: 8px;
+  border-radius: var(--r-in);
+  cursor: pointer;
+}
+.btn-danger.armed {
+  background: var(--danger);
+  color: #fff;
+}
+
+/* Member login badge & per-member ratings */
+.login-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.me-pill {
+  appearance: none;
+  border: 1px solid rgb(255 255 255 / .75);
+  background: rgb(255 255 255 / .66);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  min-height: 40px;
+  padding: 0 13px;
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.scores-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.score-cell {
+  background: rgb(255 255 255 / .72);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 7px 4px;
+  text-align: center;
+}
+
+.score-cell.mine {
+  border-color: var(--key);
+  background: #FFFFFF;
+}
+
+.score-cell-name {
+  font-size: 11px;
+  color: var(--quiet);
+  font-weight: 600;
+}
+
+.score-cell-val {
+  font-family: "JetBrains Mono", Pretendard, monospace;
+  font-size: 13.5px;
+  font-weight: 700;
+  margin-top: 2px;
+  color: var(--text);
+}
+
+.my-score-row {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.slider-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.slider-stars {
+  font-size: 18px;
+  letter-spacing: 2px;
+  color: #C79A4A;
+}
+
+.slider-num {
+  font-family: "JetBrains Mono", Pretendard, monospace;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.score-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 8px;
+  border-radius: 999px;
+  background: linear-gradient(to right, #C79A4A 0%, #C79A4A var(--pct, 70%), var(--fill) var(--pct, 70%), var(--fill) 100%);
+  outline: none;
+  cursor: pointer;
+}
+
+.score-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #C79A4A;
+  border: 3px solid #FFFFFF;
+  box-shadow: 0 2px 8px rgb(199 154 74 / .42);
+  cursor: pointer;
+}
+
+.slider-ticks {
+  display: flex;
+  justify-content: space-between;
+  font-family: "JetBrains Mono", Pretendard, monospace;
+  font-size: 10.5px;
+  color: var(--faint);
+  padding: 0 2px;
+  margin-top: -2px;
+}
+
+.kyobo-link {
+  display: inline-block;
+  margin-top: 8px;
+  font-size: 12.5px;
+  color: var(--quiet);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Full-screen frosted login gate */
+.gate {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background-color: #FAF9F6;
+  background-image:
+    radial-gradient(ellipse 68% 42% at 14% 12%, rgb(219 230 239 / .62), transparent 72%),
+    radial-gradient(ellipse 58% 38% at 88% 22%, rgb(240 226 228 / .56), transparent 70%),
+    radial-gradient(ellipse 64% 44% at 50% 82%, rgb(226 235 226 / .5), transparent 74%),
+    linear-gradient(180deg, #FCFBFA 0%, #F7F5F0 100%);
+}
+
+.gate-card {
+  width: 100%;
+  max-width: 390px;
+  background: rgb(255 255 255 / .76);
+  -webkit-backdrop-filter: blur(22px);
+  backdrop-filter: blur(22px);
+  border: 1px solid rgb(255 255 255 / .86);
+  border-radius: 24px;
+  padding: 26px 22px 24px;
+  box-shadow: 0 18px 44px rgb(45 40 32 / .10);
+}
+
+.gate-title {
+  margin: 0;
+  font-family: "Hahmlet", Georgia, serif;
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  text-align: center;
+}
+
+.gate-sub {
+  margin: 6px 0 20px;
+  font-size: 13px;
+  color: var(--quiet);
+  text-align: center;
+  line-height: 1.5;
+}
+
+/* Netflix-style member profile picker grid (symmetric 3 + 2 centered) */
+.profile-grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 6px;
+}
+.profile-grid > * {
+  flex: 0 0 calc((100% - 24px) / 3);
+  max-width: 112px;
+}
+
+.profile-tile {
+  appearance: none;
+  border: 1px solid rgb(255 255 255 / .8);
+  background: rgb(255 255 255 / .56);
+  border-radius: 16px;
+  padding: 16px 8px 13px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  color: var(--text);
+  font-family: inherit;
+  transition: transform 140ms ease-out, background 140ms ease-out, box-shadow 140ms ease-out;
+}
+.profile-tile:active {
+  transform: scale(.95);
+  background: #FFFFFF;
+  box-shadow: 0 6px 18px rgb(45 40 32 / .10);
+}
+
+.profile-avatar {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: "Hahmlet", Georgia, serif;
+  font-size: 20px;
+  font-weight: 700;
+  color: #24211D;
+  border: 1.5px solid rgb(255 255 255 / .85);
+  box-shadow: 0 4px 12px rgb(45 40 32 / .08);
+}
+
+.profile-name {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.hidden { display: none !important; }
+</style>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hahmlet:wght@400;600;700&display=swap" rel="stylesheet">
+<script>
+  // Supabase 실시간 공용 DB 설정 (Project URL과 anon public key를 넣으면 5명 폰이 실시간 동기화됩니다)
+  window.SUPABASE_CONFIG = {
+    url: '',
+    anonKey: ''
+  };
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+<div class="wrap">
+  <header class="head">
+    <button type="button" class="title-btn" id="clubTitleBtn">
+      <h1 class="title" id="clubNameText">독서 모임 책장</h1>
+      <p class="sub" id="clubSubText">매달 한 권, 함께 나눈 기록</p>
+    </button>
+    <div class="login-bar">
+      <button type="button" class="me-pill" id="mePillBtn">로그인</button>
+      <button type="button" class="btn-key" id="addBookBtn">+ 책 꽂기</button>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button type="button" class="tab-btn active" id="tabBooks" role="tab">책장</button>
+    <button type="button" class="tab-btn" id="tabQuotes" role="tab">필사노트</button>
+    <button type="button" class="tab-btn" id="tabPlan" role="tab">모임 매뉴얼</button>
+  </nav>
+
+  <!-- Books Tab -->
+  <section id="booksSection">
+    <div class="filter-row">
+      <div class="pills" id="yearPills">
+        <button type="button" class="pill active" data-year="all">전체</button>
+        <button type="button" class="pill" data-year="2026">2026</button>
+        <button type="button" class="pill" data-year="2027">2027</button>
+      </div>
+      <span class="summary-inline" id="summaryInline"></span>
+    </div>
+
+    <div class="card" id="shelfCard">
+      <div id="shelvesMount"></div>
+      <div class="shelf-caption">
+        <span>책을 누르면 나눈 기록을 보거나 남길 수 있어요</span>
+        <button type="button" class="text-btn" id="toggleViewBtn">목록으로 보기</button>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:8px;padding-top:8px;border-top:1px solid rgba(31,36,41,0.06);font-size:11.5px;color:var(--quiet);" aria-label="분류별 책등 색">
+        <span style="display:inline-flex;align-items:center;gap:4px;"><span style="width:9px;height:9px;border-radius:3px;background:#EAD8DA;display:inline-block;border:1px solid rgba(0,0,0,0.08);"></span>소설</span>
+        <span style="display:inline-flex;align-items:center;gap:4px;"><span style="width:9px;height:9px;border-radius:3px;background:#EFE6CE;display:inline-block;border:1px solid rgba(0,0,0,0.08);"></span>산문/에세이</span>
+        <span style="display:inline-flex;align-items:center;gap:4px;"><span style="width:9px;height:9px;border-radius:3px;background:#E8CFCF;display:inline-block;border:1px solid rgba(0,0,0,0.08);"></span>시</span>
+        <span style="display:inline-flex;align-items:center;gap:4px;"><span style="width:9px;height:9px;border-radius:3px;background:#D6E1EA;display:inline-block;border:1px solid rgba(0,0,0,0.08);"></span>철학/사상</span>
+        <span style="display:inline-flex;align-items:center;gap:4px;"><span style="width:9px;height:9px;border-radius:3px;background:#D8E3DA;display:inline-block;border:1px solid rgba(0,0,0,0.08);"></span>사회/경제</span>
+        <span style="display:inline-flex;align-items:center;gap:4px;"><span style="width:9px;height:9px;border-radius:3px;background:#E8DFD3;display:inline-block;border:1px solid rgba(0,0,0,0.08);"></span>과학/교양</span>
+        <span style="display:inline-flex;align-items:center;gap:4px;"><span style="width:9px;height:9px;border-radius:3px;background:#DFD9E8;display:inline-block;border:1px solid rgba(0,0,0,0.08);"></span>역사/인문</span>
+        <span style="display:inline-flex;align-items:center;gap:4px;"><span style="width:9px;height:9px;border-radius:3px;background:#DFE3E6;display:inline-block;border:1px solid rgba(0,0,0,0.08);"></span>기타</span>
+      </div>
+    </div>
+
+    <div class="card hidden" id="listCard">
+      <div id="listMount"></div>
+      <div class="shelf-caption">
+        <span>최신 순으로 정렬돼요</span>
+        <button type="button" class="text-btn" id="toggleShelfBtn">책장으로 보기</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Quotes Tab -->
+  <section id="quotesSection" class="hidden">
+    <div class="card" id="quotesMount"></div>
+  </section>
+
+  <!-- Manual Tab -->
+  <section id="planSection" class="hidden">
+    <div style="display:flex;gap:6px;margin-bottom:10px;background:rgba(255,255,255,0.55);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(31,36,41,0.06);padding:4px;border-radius:12px;" role="tablist" aria-label="매뉴얼 탭">
+      <button type="button" class="tab-btn active" id="mTabRules" role="tab" style="font-size:13px;padding:8px 6px;">기본 규칙</button>
+      <button type="button" class="tab-btn" id="mTabVotes" role="tab" style="font-size:13px;padding:8px 6px;">후보 투표</button>
+      <button type="button" class="tab-btn" id="mTabGoals" role="tab" style="font-size:13px;padding:8px 6px;">올해 목표</button>
+    </div>
+
+    <div class="card" id="manualPaneRules">
+      <h2 class="section-title">우리 모임 매뉴얼</h2>
+      <div style="display:flex;flex-direction:column;gap:12px;font-size:14px;line-height:1.55;">
+        <div style="padding-bottom:11px;border-bottom:1px solid rgba(31,36,41,0.06);">
+          <div style="font-weight:700;margin-bottom:3px;">1. 완독 실패 시 모임 식사비 결제</div>
+          <div style="color:var(--quiet);">모임 날까지 다 못 읽으면 그날 밥값 쏘기.</div>
+        </div>
+        <div style="padding-bottom:11px;border-bottom:1px solid rgba(31,36,41,0.06);">
+          <div style="font-weight:700;margin-bottom:3px;">2. 문학 / 비문학 로테이션</div>
+          <div style="color:var(--quiet);">한 달에 1권씩, 문학 → 비문학 번갈아 가기. 각자 1권씩 후보 가져와서 투표로 확정.</div>
+        </div>
+        <div style="padding-bottom:11px;border-bottom:1px solid rgba(31,36,41,0.06);">
+          <div style="font-weight:700;margin-bottom:3px;">3. 기록</div>
+          <div style="color:var(--quiet);">깊은 감상은 각자 노트에. 책장엔 별점이랑 기본 Q1~Q3 짧은 답만 남기기.</div>
+        </div>
+        <div style="padding-bottom:11px;border-bottom:1px solid rgba(31,36,41,0.06);">
+          <div style="font-weight:700;margin-bottom:3px;">4. 공개</div>
+          <div style="color:var(--quiet);">다른 멤버 답 · 다 같이 보기 · 심화 질문 3개는 모임 당일에 한꺼번에 오픈.</div>
+        </div>
+        <div>
+          <div style="font-weight:700;margin-bottom:3px;">5. 분류 &amp; 책등 색</div>
+          <div style="color:var(--quiet);">문학(소설 · 산문/에세이 · 시) / 비문학(철학/사상 · 사회/경제 · 과학/교양 · 역사/인문 · 기타) 색이 자동으로 들어가.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card hidden" id="manualPaneVotes">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px;">
+        <h2 class="section-title" style="margin:0;">다음 책 후보 · 투표</h2>
+        <span style="font-size:12.5px;color:var(--quiet);font-weight:600;" id="turnLabel">비문학 차례</span>
+      </div>
+      <p style="margin:0 0 10px;font-size:13px;color:var(--quiet);">모두 1권씩 가져와서 투표로 정하기.</p>
+      <div id="votesMount"></div>
+      <div class="inline-form">
+        <input class="input" id="vBook" type="text" placeholder="후보 책 제목" style="flex:2;">
+        <input class="input" id="vBy" type="text" placeholder="추천자" style="flex:1;min-width:84px;">
+        <select class="select" id="vGenre" style="flex:0 0 104px;">
+          <optgroup label="문학">
+            <option value="소설">소설</option>
+            <option value="산문/에세이">산문/에세이</option>
+            <option value="시">시</option>
+          </optgroup>
+          <optgroup label="비문학">
+            <option value="철학/사상">철학/사상</option>
+            <option value="사회/경제">사회/경제</option>
+            <option value="과학/교양">과학/교양</option>
+            <option value="역사/인문">역사/인문</option>
+            <option value="비문학">기타 비문학</option>
+          </optgroup>
+        </select>
+        <button type="button" class="btn-fill" id="addVoteBtn">추가</button>
+      </div>
+    </div>
+
+    <div class="card hidden" id="manualPaneGoals">
+      <h2 class="section-title">올해 목표</h2>
+      <div id="goalsMount"></div>
+    </div>
+  </section>
+
+  <div class="foot">
+    <a href="prompt:독서 모임 책장 멤버들이랑 같이 쓰는 법 알려줘">멤버들과 같이 쓰는 법</a>
+  </div>
+</div>
+
+<!-- 1. Read-First Record Sheet (opens when tapping a book) -->
+<div class="backdrop" id="recordSheet" role="dialog" aria-modal="true">
+  <div class="sheet">
+    <div class="sheet-head">
+      <h2 class="sheet-title">우리가 나눈 기록</h2>
+      <div style="display:flex;gap:4px;align-items:center;">
+        <button type="button" class="text-btn" id="openEditFromRecord">수정</button>
+        <button type="button" class="btn-fill" id="closeRecordSheet" style="min-height:36px;padding:0 12px;border-radius:999px;">닫기</button>
+      </div>
+    </div>
+    <div class="sheet-body">
+      <div class="record-hero">
+        <div class="record-cover" id="recCover"></div>
+        <div style="min-width:0;flex:1;">
+          <h3 class="record-meta-title" id="recTitle"></h3>
+          <p class="record-meta-sub" id="recSub"></p>
+          <span class="record-score-pill" id="recScore"></span>
+        </div>
+      </div>
+
+      <div class="rec-sec">
+        <p class="rec-label" id="memberScoreLabel">멤버별 평점</p>
+        <div class="scores-grid" id="memberScoresGrid"></div>
+        <div class="my-score-row" id="myScoreRow">
+          <div class="slider-head">
+            <span class="slider-stars" id="myStarsView">☆☆☆☆☆</span>
+            <span class="slider-num" id="myScoreNum">-</span>
+          </div>
+          <input class="score-slider" id="myScoreInput" type="range" step="0.1" min="0" max="5" value="0">
+          <div class="slider-ticks"><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span></div>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <button type="button" class="btn-key" id="saveMyScoreBtn" style="flex:1;min-height:44px;border-radius:12px;padding:0 14px;font-size:13.5px;">내 평점 저장</button>
+            <button type="button" class="btn-fill hidden" id="deleteMyScoreBtn" style="min-height:44px;border-radius:12px;padding:0 14px;font-size:13.5px;">지우기</button>
+          </div>
+          <span id="myScoreFeedback" style="font-size:12px;color:var(--quiet);min-height:16px;"></span>
+        </div>
+      </div>
+
+      <div class="rec-sec">
+        <p class="rec-label">감상평</p>
+        <div id="recReview"></div>
+      </div>
+
+      <div class="rec-sec">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">
+          <p class="rec-label" style="margin:0;">얘기 거리</p>
+          <button type="button" class="btn-fill" id="openSummaryBtn" style="min-height:32px;padding:0 12px;border-radius:999px;font-size:12.5px;">다 같이 보기</button>
+        </div>
+        <div id="recTopics"></div>
+      </div>
+
+      <div class="rec-sec">
+        <p class="rec-label">필사노트</p>
+        <div id="recQuotes"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 2. Edit / Add Book Sheet -->
+<div class="backdrop" id="editSheet" role="dialog" aria-modal="true">
+  <div class="sheet">
+    <div class="sheet-head">
+      <h2 class="sheet-title" id="editSheetTitle">새 책 꽂기</h2>
+      <button type="button" class="btn-fill" id="closeEditSheet" style="min-height:36px;padding:0 12px;border-radius:999px;">닫기</button>
+    </div>
+    <div class="sheet-body">
+      <div class="field">
+        <label for="fTitle">책 제목</label>
+        <input class="input" id="fTitle" type="text" placeholder="책 제목">
+      </div>
+      <div class="row-2">
+        <div class="field">
+          <label for="fMonth">읽은 월</label>
+          <input class="input" id="fMonth" type="month">
+        </div>
+        <div class="field">
+          <label for="fGenre">분류</label>
+          <select class="select" id="fGenre">
+            <optgroup label="문학">
+              <option value="소설">소설</option>
+              <option value="산문/에세이">산문/에세이</option>
+              <option value="시">시</option>
+            </optgroup>
+            <optgroup label="비문학">
+              <option value="철학/사상">철학/사상</option>
+              <option value="사회/경제">사회/경제</option>
+              <option value="과학/교양">과학/교양</option>
+              <option value="역사/인문">역사/인문</option>
+              <option value="비문학">기타 비문학</option>
+            </optgroup>
+          </select>
+        </div>
+      </div>
+      <div class="row-2">
+        <div class="field">
+          <label for="fAuthor">저자</label>
+          <input class="input" id="fAuthor" type="text" placeholder="저자">
+        </div>
+        <div class="field">
+          <label for="fMeetingDate">모임 날짜</label>
+          <input class="input" id="fMeetingDate" type="date">
+        </div>
+      </div>
+      <button type="button" class="btn-key btn-full" id="saveBookBtn">저장</button>
+      <button type="button" class="btn-danger hidden" id="deleteBookBtn">빼기</button>
+    </div>
+  </div>
+</div>
+
+<!-- Netflix-Style Full-Screen Profile Picker -->
+<div class="gate hidden" id="loginGate" role="dialog" aria-modal="true">
+  <div class="gate-card">
+    <h1 class="gate-title">독서 모임 책장</h1>
+    <p class="gate-sub">누구야?</p>
+    <div class="profile-grid" id="loginMemberChips"></div>
+  </div>
+</div>
+
+<!-- Account Switch Sheet (for switching member / logging out once inside) -->
+<div class="backdrop" id="accountSheet" role="dialog" aria-modal="true">
+  <div class="sheet">
+    <div class="sheet-head">
+      <h2 class="sheet-title" id="accountTitle">내 프로필</h2>
+      <button type="button" class="btn-fill" id="closeAccountSheet" style="min-height:36px;padding:0 12px;border-radius:999px;">닫기</button>
+    </div>
+    <div class="sheet-body">
+      <p style="margin:0 0 14px;font-size:14px;color:var(--quiet);" id="accountDesc"></p>
+      <button type="button" class="btn-danger" id="logoutBtn">다른 사람으로 바꾸기</button>
+    </div>
+  </div>
+</div>
+
+<!-- All Members Combined Summary View -->
+<div class="backdrop" id="summarySheet" role="dialog" aria-modal="true">
+  <div class="sheet">
+    <div class="sheet-head">
+      <h2 class="sheet-title" id="summarySheetTitle">다 같이 보기</h2>
+      <button type="button" class="btn-fill" id="closeSummarySheet" style="min-height:36px;padding:0 12px;border-radius:999px;">닫기</button>
+    </div>
+    <div class="sheet-body" id="summarySheetBody"></div>
+  </div>
+</div>
+
+<!-- Club Info Sheet -->
+<div class="backdrop" id="clubSheet" role="dialog" aria-modal="true">
+  <div class="sheet">
+    <div class="sheet-head">
+      <h2 class="sheet-title">책장 이름 수정</h2>
+      <button type="button" class="btn-fill" id="closeClubSheet" style="min-height:36px;padding:0 12px;border-radius:999px;">닫기</button>
+    </div>
+    <div class="sheet-body">
+      <div class="field">
+        <label for="cName">이름</label>
+        <input class="input" id="cName" type="text">
+      </div>
+      <div class="field">
+        <label for="cSub">한 줄 소개</label>
+        <input class="input" id="cSub" type="text">
+      </div>
+      <button type="button" class="btn-key btn-full" id="saveClubBtn">저장하기</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  // Soft, airy pastel-linen book cloth palette
+  const SPINES = [
+    { hex: '#EAD8DA', label: '더스티로즈' },
+    { hex: '#D6E1EA', label: '소프트블루' },
+    { hex: '#D8E3DA', label: '세이지' },
+    { hex: '#E8DFD3', label: '웜베이지' },
+    { hex: '#DFD9E8', label: '라벤더' },
+    { hex: '#EFE6CE', label: '버터샌드' },
+    { hex: '#DFE3E6', label: '쿨스톤' }
+  ];
+
+  // Map previously saved darker spine hex codes to matching soft tones automatically
+  const SOFT_MAP = {
+    '#7C2B33': '#EAD8DA',
+    '#6E4548': '#EAD8DA',
+    '#8F4630': '#EEDFD5',
+    '#263E59': '#D6E1EA',
+    '#3D4F5F': '#D6E1EA',
+    '#2F5352': '#D5E3E2',
+    '#3F5736': '#D8E3DA',
+    '#4E6254': '#D8E3DA',
+    '#9A7228': '#EFE6CE',
+    '#6E5A4F': '#E8DFD3',
+    '#54354F': '#DFD9E8',
+    '#544B63': '#DFD9E8',
+    '#2F3640': '#DFE3E6',
+    '#5B626A': '#DFE3E6'
+  };
+
+  const CATEGORY_COLORS = {
+    '문학': '#EAD8DA',
+    '소설': '#EAD8DA',
+    '산문/에세이': '#EFE6CE',
+    '시': '#E8CFCF',
+    '철학/사상': '#D6E1EA',
+    '사회/경제': '#D8E3DA',
+    '과학/교양': '#E8DFD3',
+    '역사/인문': '#DFD9E8',
+    '에세이/전기': '#EFE6CE',
+    '비문학': '#DFE3E6'
+  };
+
+  const LIT_GENRES = new Set(['문학', '소설', '산문/에세이', '시']);
+
+  function isLiterature(genre) {
+    return !genre || LIT_GENRES.has(genre);
+  }
+
+  function colorForBook(b) {
+    return CATEGORY_COLORS[b && b.genre] || CATEGORY_COLORS['소설'];
+  }
+
+  function displayColor(hex) {
+    const k = String(hex || '').toUpperCase();
+    return SOFT_MAP[k] || hex || SPINES[0].hex;
+  }
+
+  // Convert hex to translucent vellum tint (alpha 0.68) for book spines
+  function vellumColor(hex) {
+    const h = displayColor(hex).replace('#', '');
+    if (h.length !== 6) return displayColor(hex);
+    const r = parseInt(h.slice(0, 2), 16);
+    const g = parseInt(h.slice(2, 4), 16);
+    const b = parseInt(h.slice(4, 6), 16);
+    return `rgba(${r}, ${g}, ${b}, 0.68)`;
+  }
+
+  const MEMBERS = ['예본', '미소', '동민', '수연', '다은'];
+  const BOOK_PREFIX = 'book:';
+  const KEY_SEEDED = 'meta:seeded-2026-note';
+  const KEY_CLUB = 'club:info';
+  const KEY_GOALS = 'plan:2027-goals';
+  const KEY_VOTES = 'plan:next-votes';
+  const KEY_MYNAME = 'me:comment-name';
+  const KEY_PINS = 'members:pins';
+  const SESSION_ME = 'session:logged-in-member';
+
+  const safeSessionGet = (k) => { try { return sessionStorage.getItem(k); } catch (_) { return null; } };
+  const safeSessionSet = (k, v) => { try { sessionStorage.setItem(k, v); } catch (_) {} };
+  const safeSessionRemove = (k) => { try { sessionStorage.removeItem(k); } catch (_) {} };
+
+  function loadPins() {
+    try { const p = JSON.parse(safeGet(KEY_PINS) || 'null'); if (p && typeof p === 'object') return p; } catch (_) {}
+    return {};
+  }
+
+  function getCurrentMember() {
+    const m = safeSessionGet(SESSION_ME);
+    return MEMBERS.includes(m) ? m : '';
+  }
+
+  // Average of individual member scores if any exist, otherwise fallback to legacy book.score
+  function effectiveScore(b) {
+    const sc = (b && b.scores && typeof b.scores === 'object') ? b.scores : {};
+    const vals = MEMBERS.map((m) => Number(sc[m])).filter((n) => Number.isFinite(n) && n > 0);
+    if (vals.length > 0) return vals.reduce((a, c) => a + c, 0) / vals.length;
+    const legacy = Number(b && b.score);
+    return (Number.isFinite(legacy) && legacy > 0) ? legacy : 0;
+  }
+
+  let sbClient = null;
+  let sbReady = false;
+  function initSupabaseSync() {
+    const cfg = window.SUPABASE_CONFIG || {};
+    if (!cfg.url || !cfg.anonKey || !window.supabase || !window.supabase.createClient) return;
+    try {
+      sbClient = window.supabase.createClient(cfg.url, cfg.anonKey);
+      sbClient.from('bookclub_kv').select('key,value').then(({ data, error }) => {
+        if (error || !Array.isArray(data)) return;
+        data.forEach((row) => {
+          if (row && typeof row.key === 'string') {
+            try { localStorage.setItem(row.key, row.value); } catch (_) {}
+          }
+        });
+        sbReady = true;
+        if (typeof render === 'function') render();
+      });
+      sbClient.channel('bookclub-live')
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'bookclub_kv' }, (payload) => {
+          const ev = payload.eventType;
+          if (ev === 'DELETE' && payload.old && payload.old.key) {
+            try { localStorage.removeItem(payload.old.key); } catch (_) {}
+          } else if (payload.new && payload.new.key) {
+            try { localStorage.setItem(payload.new.key, payload.new.value); } catch (_) {}
+          }
+          if (typeof render === 'function') render();
+        })
+        .subscribe();
+    } catch (_) {}
+  }
+
+  const safeGet = (k) => { try { return localStorage.getItem(k); } catch (_) { return null; } };
+  const safeSet = (k, v) => {
+    try { localStorage.setItem(k, v); } catch (_) {}
+    if (sbClient && !String(k).startsWith('me:')) {
+      sbClient.from('bookclub_kv').upsert({ key: k, value: String(v), updated_at: new Date().toISOString() }).then(() => {});
+    }
+  };
+  const safeRemove = (k) => {
+    try { localStorage.removeItem(k); } catch (_) {}
+    if (sbClient && !String(k).startsWith('me:')) {
+      sbClient.from('bookclub_kv').delete().eq('key', k).then(() => {});
+    }
+  };
+  initSupabaseSync();
+
+  function listBookKeys() {
+    const out = [];
+    try {
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (k && k.startsWith(BOOK_PREFIX)) out.push(k);
+      }
+    } catch (_) {}
+    return out;
+  }
+
+  function seedFromNotebook() {
+    if (safeGet(KEY_SEEDED)) return;
+    const seedBooks = [
+      { id: '2026-03-mosun',    month: '2026-03', title: '모순',                  score: 3.26, genre: '문학',   spine: '#6E4548', author: '', review: '', topics: [], quotes: [], comments: [] },
+      { id: '2026-04-byeonsin', month: '2026-04', title: '변신',                  score: 3.16, genre: '문학',   spine: '#3D4F5F', author: '', review: '', topics: [], quotes: [], comments: [] },
+      { id: '2026-05-soyu',     month: '2026-05', title: '소유냐 존재냐',          score: 3.28, genre: '비문학', spine: '#4E6254', author: '', review: '', topics: [], quotes: [], comments: [] },
+      { id: '2026-06-goethe',   month: '2026-06', title: '괴테는 모든 것을 말했다', score: 3.18, genre: '문학',   spine: '#6E5A4F', author: '', review: '', topics: [], quotes: [], comments: [] },
+      { id: '2026-07-faces',    month: '2026-07', title: '얼굴들',                score: 3.86, genre: '문학',   spine: '#5B626A', author: '', review: '', topics: [], quotes: [], comments: [] },
+      { id: '2026-08-midnight', month: '2026-08', title: '미드나잇 라이브러리',     score: 3.56, genre: '문학',   spine: '#544B63', author: '', review: '', topics: [], quotes: [], comments: [] },
+      { id: '2026-09-nolonger', month: '2026-09', title: '인간실격',              score: 2.00, genre: '문학',   spine: '#2F3640', author: '', review: '', topics: [], quotes: [], comments: [] },
+      { id: '2026-10-phil',     month: '2026-10', title: '최소한의 서양철학사',     score: 2.60, genre: '비문학', spine: '#4E6254', author: '', review: '', topics: [], quotes: [], comments: [] },
+      { id: '2026-11-theo',     month: '2026-11', title: '테오',                  score: 3.84, genre: '문학',   spine: '#6E5A4F', author: '', review: '', topics: [], quotes: [], comments: [] },
+      { id: '2026-12-stoner',   month: '2026-12', title: '스토너',                score: 2.90, genre: '문학',   spine: '#6E4548', author: '', review: '', topics: [], quotes: [], comments: [] },
+      { id: '2026-12-heaven',   month: '2026-12', title: '영원한 천국',            score: 3.24, genre: '문학',   spine: '#3D4F5F', author: '', review: '', topics: [], quotes: [], comments: [] }
+    ];
+    seedBooks.forEach((b) => safeSet(BOOK_PREFIX + b.id, JSON.stringify(b)));
+    if (!safeGet(KEY_GOALS)) {
+      safeSet(KEY_GOALS, JSON.stringify([
+        { id: 'g1', text: "감상이나 토론주제 및 답 '쓰기'", sub: '+ 필사노트 남기기', done: false },
+        { id: 'g2', text: '문학, 비문학 순서대로 책 선정 기준 바꾸기', sub: '모두 1권씩 가져와서 투표로 정하기', done: false },
+        { id: 'g3', text: '독서 페스타 가기', sub: '2027년 일정 챙기기', done: false }
+      ]));
+    }
+    if (!safeGet(KEY_VOTES)) safeSet(KEY_VOTES, JSON.stringify([]));
+    safeSet(KEY_SEEDED, '1');
+  }
+
+  function loadClub() {
+    try {
+      const p = JSON.parse(safeGet(KEY_CLUB) || 'null');
+      if (p && p.name) return p;
+    } catch (_) {}
+    return { name: '독서 모임 책장', sub: '매달 한 권, 함께 나눈 기록' };
+  }
+
+  function loadBooksChrono() {
+    const out = [];
+    listBookKeys().forEach((k) => {
+      try {
+        const obj = JSON.parse(safeGet(k) || 'null');
+        if (obj && obj.id) out.push(obj);
+      } catch (_) {}
+    });
+    out.sort((a, b) => (a.month || '').localeCompare(b.month || '') || (a.id || '').localeCompare(b.id || ''));
+    return out;
+  }
+
+  function loadGoals() {
+    try { const g = JSON.parse(safeGet(KEY_GOALS) || 'null'); if (Array.isArray(g)) return g; } catch (_) {}
+    return [];
+  }
+
+  function loadVotes() {
+    try { const v = JSON.parse(safeGet(KEY_VOTES) || 'null'); if (Array.isArray(v)) return v; } catch (_) {}
+    return [];
+  }
+
+  function esc(s) {
+    return String(s || '').replace(/[&<>"']/g, (c) => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[c]));
+  }
+
+  function fmtMonthShort(m) {
+    if (!m) return '-';
+    return `${parseInt(m.split('-')[1], 10)}월`;
+  }
+  function fmtMonthFull(m) {
+    if (!m) return '월 미기입';
+    const [y, mm] = m.split('-');
+    return `${y}.${mm}`;
+  }
+  function fmtScore(n) {
+    const num = Number(n);
+    if (!Number.isFinite(num) || num <= 0) return '-';
+    return num % 1 === 0 ? num.toFixed(1) : num.toFixed(2).replace(/0$/, '');
+  }
+  function shortSpineTitle(title) {
+    const clean = String(title || '').replace(/\s+/g, '');
+    return clean.length <= 9 ? clean : clean.slice(0, 8) + '…';
+  }
+  function spineWidth(title) {
+    const len = String(title || '').replace(/\s+/g, '').length;
+    return len >= 8 ? 46 : (len >= 5 ? 43 : 40);
+  }
+
+  const $ = (id) => document.getElementById(id);
+
+  let yearFilter = 'all';
+  let viewMode = 'shelf';
+  let activeBookId = null;
+  let editingId = null;
+  let draftSpine = SPINES[0].hex;
+  let draftCover = '';
+  let draftTopics = [];
+  let draftQuotes = [];
+  let deleteArmed = false;
+
+  function renderShelves(books) {
+    const mount = $('shelvesMount');
+    const cardW = $('shelfCard').clientWidth || 350;
+    const innerW = Math.max(240, cardW - 8);
+
+    const rows = [];
+    let row = [];
+    let used = 0;
+    const gap = 6;
+    const ghostW = 44;
+
+    books.forEach((b) => {
+      const w = spineWidth(b.title);
+      const add = (row.length ? gap : 0) + w;
+      if (row.length && used + add > innerW) {
+        rows.push(row);
+        row = [];
+        used = 0;
+      }
+      row.push({ book: b, w });
+      used += (row.length > 1 ? gap : 0) + w;
+    });
+
+    if (!row.length) rows.push([{ ghost: true }]);
+    else if (used + gap + ghostW <= innerW) { row.push({ ghost: true }); rows.push(row); }
+    else { rows.push(row); rows.push([{ ghost: true }]); }
+
+    mount.innerHTML = rows.map((r) => `
+      <div class="shelf-unit">
+        <div class="shelf-books">
+          ${r.map((it) => {
+            if (it.ghost) {
+              return `<button type="button" class="ghost-spine" data-ghost="1" aria-label="새 책 꽂기">+</button>`;
+            }
+            const b = it.book;
+            const len = String(b.title || '').replace(/\s+/g, '').length;
+            return `<button type="button" class="spine" data-id="${esc(b.id)}"
+              style="width:${it.w}px;background:${esc(vellumColor(colorForBook(b)))};"
+              title="${esc(b.title)}">
+              ${!isLiterature(b.genre) ? '<span class="spine-dot" aria-hidden="true"></span>' : ''}
+              <span class="spine-month">${esc(fmtMonthShort(b.month))}</span>
+              <span class="spine-title ${len >= 6 ? 'sm' : ''}">${esc(shortSpineTitle(b.title))}</span>
+              <span class="spine-score">${esc(fmtScore(effectiveScore(b)))}</span>
+            </button>`;
+          }).join('')}
+        </div>
+        <div class="shelf-line"></div>
+      </div>
+    `).join('');
+
+    mount.querySelectorAll('.spine').forEach((btn) => {
+      btn.onclick = () => openRecordSheet(btn.dataset.id);
+    });
+    mount.querySelectorAll('.ghost-spine').forEach((btn) => {
+      btn.onclick = () => openEditSheet(null);
+    });
+  }
+
+  function render() {
+    const club = loadClub();
+    $('clubNameText').textContent = club.name;
+    $('clubSubText').textContent = club.sub;
+
+    const allBooks = loadBooksChrono();
+    const books = yearFilter === 'all' ? allBooks : allBooks.filter((b) => (b.month || '').startsWith(yearFilter));
+
+    const me = getCurrentMember();
+    $('mePillBtn').textContent = me ? me : '입장';
+
+    const scored = books.map((b) => effectiveScore(b)).filter((n) => n > 0);
+    const avg = scored.length ? (scored.reduce((a, b) => a + b, 0) / scored.length).toFixed(1) : '-';
+    $('summaryInline').innerHTML = `총 <strong>${books.length}권</strong> · 평균 <strong>${avg}</strong>`;
+
+    const latest = allBooks[allBooks.length - 1];
+    const nextIsLit = !(latest && isLiterature(latest.genre));
+    $('turnLabel').textContent = nextIsLit ? '문학 차례' : '비문학 차례';
+    $('vGenre').value = nextIsLit ? '소설' : '철학/사상';
+
+    document.querySelectorAll('.pill').forEach((p) => {
+      p.classList.toggle('active', p.dataset.year === yearFilter);
+    });
+
+    $('shelfCard').classList.toggle('hidden', viewMode !== 'shelf');
+    $('listCard').classList.toggle('hidden', viewMode !== 'list');
+
+    renderShelves(books);
+
+    // List view
+    const rev = [...books].reverse();
+    $('listMount').innerHTML = rev.length === 0
+      ? `<p class="rec-empty" style="padding:20px 0;text-align:center;">이 연도에 기록된 책이 없어요.</p>`
+      : rev.map((b) => `<button type="button" class="list-row" data-id="${esc(b.id)}">
+          <div class="list-left">
+            <span class="color-dot" style="background:${esc(displayColor(colorForBook(b)))};"></span>
+            <div style="min-width:0;">
+              <p class="list-title">${esc(b.title)}</p>
+              <p class="list-meta">${esc(fmtMonthFull(b.month))} · ${esc(b.genre || '문학')}${(b.comments && b.comments.length) ? ` · 기록 ${b.comments.length}` : ''}</p>
+            </div>
+          </div>
+          <span class="list-score">${esc(fmtScore(effectiveScore(b)))}</span>
+        </button>`).join('');
+    $('listMount').querySelectorAll('.list-row').forEach((btn) => {
+      btn.onclick = () => openRecordSheet(btn.dataset.id);
+    });
+
+    // Quotes tab
+    const allQ = [];
+    [...allBooks].reverse().forEach((b) => {
+      (b.quotes || []).forEach((q) => {
+        if (q && q.text) allQ.push({ text: q.text, page: q.page || '', book: b.title, month: b.month, id: b.id });
+      });
+    });
+    $('quotesMount').innerHTML = allQ.length === 0
+      ? `<p class="rec-empty" style="padding:22px 0;text-align:center;">아직 필사한 문장이 없어요.<br>책장에서 책을 눌러 문장을 남겨 보세요.</p>`
+      : allQ.map((q) => `<button type="button" class="quote-block" data-id="${esc(q.id)}">
+          <p class="quote-text">“${esc(q.text)}”</p>
+          <p class="quote-meta">${esc(q.book)}${q.page ? ' · ' + esc(q.page) : ''} · ${esc(fmtMonthFull(q.month))}</p>
+        </button>`).join('');
+    $('quotesMount').querySelectorAll('.quote-block').forEach((btn) => {
+      btn.onclick = () => openRecordSheet(btn.dataset.id);
+    });
+
+    // Goals
+    const goals = loadGoals();
+    $('goalsMount').innerHTML = goals.map((g, idx) => `<button type="button" class="goal-row ${g.done ? 'done' : ''}" data-idx="${idx}">
+      <span class="chk">${g.done ? '✓' : ''}</span>
+      <div>
+        <div class="goal-main">${esc(g.text)}</div>
+        ${g.sub ? `<div class="goal-sub">${esc(g.sub)}</div>` : ''}
+      </div>
+    </button>`).join('');
+    $('goalsMount').querySelectorAll('.goal-row').forEach((btn) => {
+      btn.onclick = () => {
+        const list = loadGoals();
+        const i = Number(btn.dataset.idx);
+        if (!list[i]) return;
+        list[i].done = !list[i].done;
+        safeSet(KEY_GOALS, JSON.stringify(list));
+        render();
+      };
+    });
+
+    // Votes
+    const votes = loadVotes();
+    const vm = $('votesMount');
+    if (votes.length === 0) {
+      vm.innerHTML = `<p class="rec-empty" style="padding:10px 0;">아직 올라온 후보 책이 없어요.</p>`;
+    } else {
+      const sorted = [...votes].sort((a, b) => (b.count || 0) - (a.count || 0));
+      vm.innerHTML = sorted.map((v) => `<div class="vote-row">
+        <div style="min-width:0;flex:1;">
+          <p class="vote-title">${esc(v.book)}</p>
+          <p class="vote-sub">${esc(v.genre || '문학')}${v.by ? ' · ' + esc(v.by) : ''}</p>
+        </div>
+        <div style="display:flex;align-items:center;gap:4px;">
+          <button type="button" class="vote-btn ${v.count > 0 ? 'voted' : ''}" data-id="${esc(v.id)}">${v.count || 0}표</button>
+          <button type="button" class="del-x" data-del="${esc(v.id)}" aria-label="삭제">✕</button>
+        </div>
+      </div>`).join('');
+      vm.querySelectorAll('.vote-btn').forEach((b) => {
+        b.onclick = () => {
+          const list = loadVotes();
+          const t = list.find((x) => x.id === b.dataset.id);
+          if (t) { t.count = (t.count || 0) + 1; safeSet(KEY_VOTES, JSON.stringify(list)); render(); }
+        };
+      });
+      vm.querySelectorAll('.del-x').forEach((b) => {
+        b.onclick = () => {
+          safeSet(KEY_VOTES, JSON.stringify(loadVotes().filter((x) => x.id !== b.dataset.del)));
+          render();
+        };
+      });
+    }
+  }
+
+  // ===== Read-first Book Record Sheet =====
+  function openRecordSheet(id) {
+    let b = null;
+    try { b = JSON.parse(safeGet(BOOK_PREFIX + id) || 'null'); } catch (_) {}
+    if (!b) return;
+    activeBookId = id;
+    openAnswer = null;
+
+    const cov = $('recCover');
+    if (b.cover) {
+      cov.style.background = 'transparent';
+      cov.innerHTML = `<img src="${b.cover}" alt="${esc(b.title)}">`;
+    } else {
+      cov.style.background = displayColor(colorForBook(b));
+      cov.textContent = shortSpineTitle(b.title);
+    }
+
+    $('recTitle').textContent = b.title;
+    $('recSub').textContent = [fmtMonthFull(b.month), b.genre || '문학', b.author].filter(Boolean).join(' · ');
+    $('recScore').textContent = `평균 평점 ${fmtScore(effectiveScore(b))} / 5`;
+
+    renderMemberScores(b);
+
+    $('recReview').innerHTML = b.review
+      ? `<div class="rec-box">${esc(b.review)}</div>`
+      : `<p class="rec-empty">아직 감상평이 없어요. 오른쪽 위 수정에서 적을 수 있어요.</p>`;
+
+    const topics = Array.isArray(b.topics) ? b.topics : [];
+    renderRecordTopics(b);
+
+    const quotes = Array.isArray(b.quotes) ? b.quotes : [];
+    $('recQuotes').innerHTML = quotes.length
+      ? quotes.map((q) => `<div class="rec-box">“${esc(q.text)}”${q.page ? `\n— ${esc(q.page)}` : ''}</div>`).join('')
+      : `<p class="rec-empty">아직 필사한 문장이 없어요.</p>`;
+
+    $('recordSheet').classList.add('open');
+  }
+
+  let openAnswer = null; // { ti, member }
+
+  function starsVisual(val) {
+    const num = Number(val) || 0;
+    const full = Math.round(num);
+    return '★'.repeat(Math.max(0, Math.min(5, full))) + '☆'.repeat(Math.max(0, 5 - full));
+  }
+
+  function renderMemberScores(b) {
+    const me = getCurrentMember();
+    const sc = (b.scores && typeof b.scores === 'object') ? b.scores : {};
+    $('memberScoreLabel').textContent = me ? `평점 · ${me}` : '평점';
+    $('memberScoresGrid').innerHTML = MEMBERS.map((m) => {
+      const v = Number(sc[m]);
+      const disp = (Number.isFinite(v) && v > 0) ? fmtScore(v) : '-';
+      return `<div class="score-cell ${me === m ? 'mine' : ''}">
+        <div class="score-cell-name">${esc(m)}</div>
+        <div class="score-cell-val">${esc(disp)}</div>
+      </div>`;
+    }).join('');
+    const inp = $('myScoreInput');
+    const btn = $('saveMyScoreBtn');
+    const delBtn = $('deleteMyScoreBtn');
+    const starsEl = $('myStarsView');
+    const numEl = $('myScoreNum');
+    if (me) {
+      const hasSaved = Boolean(sc[me] && Number(sc[me]) > 0);
+      const v = hasSaved ? Number(sc[me]) : 3.5;
+      inp.disabled = false;
+      inp.value = String(v);
+      inp.style.setProperty('--pct', `${(v / 5) * 100}%`);
+      starsEl.textContent = starsVisual(v);
+      numEl.textContent = hasSaved ? `${v.toFixed(1)} / 5` : `${v.toFixed(1)} (미저장)`;
+      btn.textContent = hasSaved ? '수정' : '저장';
+      delBtn.classList.toggle('hidden', !hasSaved);
+    } else {
+      inp.disabled = true;
+      inp.value = '0';
+      inp.style.setProperty('--pct', '0%');
+      starsEl.textContent = '☆☆☆☆☆';
+      numEl.textContent = '로그인 필요';
+      btn.textContent = '로그인';
+      delBtn.classList.add('hidden');
+    }
+  }
+
+  $('myScoreInput').addEventListener('input', () => {
+    const v = parseFloat($('myScoreInput').value) || 0;
+    $('myScoreInput').style.setProperty('--pct', `${(v / 5) * 100}%`);
+    $('myStarsView').textContent = starsVisual(v);
+    $('myScoreNum').textContent = v > 0 ? `${v.toFixed(1)} / 5` : '0.0 (지우기)';
+    $('myScoreFeedback').textContent = '';
+  });
+
+  function showScoreFeedback(msg) {
+    $('myScoreFeedback').textContent = msg;
+    setTimeout(() => {
+      if ($('myScoreFeedback').textContent === msg) $('myScoreFeedback').textContent = '';
+    }, 1800);
+  }
+
+  $('saveMyScoreBtn').onclick = () => {
+    const me = getCurrentMember();
+    if (!me) { openLoginSheet(); return; }
+    const raw = parseFloat($('myScoreInput').value);
+    let cur = null;
+    try { cur = JSON.parse(safeGet(BOOK_PREFIX + activeBookId) || 'null'); } catch (_) {}
+    if (!cur) return;
+    if (!cur.scores || typeof cur.scores !== 'object') cur.scores = {};
+    const existed = Boolean(cur.scores[me] && Number(cur.scores[me]) > 0);
+    if (Number.isFinite(raw) && raw > 0) {
+      cur.scores[me] = Math.max(0, Math.min(5, Math.round(raw * 100) / 100));
+      showScoreFeedback(existed ? '수정됨' : '저장됨');
+    } else {
+      delete cur.scores[me];
+      showScoreFeedback('지움');
+    }
+    safeSet(BOOK_PREFIX + activeBookId, JSON.stringify(cur));
+    $('recScore').textContent = `평균 평점 ${fmtScore(effectiveScore(cur))} / 5`;
+    renderMemberScores(cur);
+    render();
+  };
+
+  $('deleteMyScoreBtn').onclick = () => {
+    const me = getCurrentMember();
+    if (!me) { openLoginSheet(); return; }
+    let cur = null;
+    try { cur = JSON.parse(safeGet(BOOK_PREFIX + activeBookId) || 'null'); } catch (_) {}
+    if (!cur || !cur.scores) return;
+    delete cur.scores[me];
+    safeSet(BOOK_PREFIX + activeBookId, JSON.stringify(cur));
+    $('recScore').textContent = `평균 평점 ${fmtScore(effectiveScore(cur))} / 5`;
+    renderMemberScores(cur);
+    render();
+    showScoreFeedback('지움');
+  };
+
+  let loginPick = MEMBERS[0];
+
+  const PROFILE_COLORS = {
+    '예본': '#EAD8DA',
+    '미소': '#EFE6CE',
+    '동민': '#D6E1EA',
+    '수연': '#D8E3DA',
+    '다은': '#DFD9E8',
+  };
+
+  function openLoginSheet() {
+    const me = getCurrentMember();
+    if (me) {
+      $('accountDesc').textContent = `${me}로 들어와 있음`;
+      $('accountSheet').classList.add('open');
+      return;
+    }
+    renderLoginChips();
+    $('loginGate').classList.remove('hidden');
+  }
+
+  function renderLoginChips() {
+    const el = $('loginMemberChips');
+    el.innerHTML = MEMBERS.map((m) => {
+      const bg = PROFILE_COLORS[m] || '#DFE3E6';
+      const initial = m.charAt(0);
+      return `<button type="button" class="profile-tile" data-lm="${esc(m)}">
+        <span class="profile-avatar" style="background:${bg};">${esc(initial)}</span>
+        <span class="profile-name">${esc(m)}</span>
+      </button>`;
+    }).join('');
+    el.querySelectorAll('.profile-tile').forEach((btn) => {
+      btn.onclick = () => {
+        safeSessionSet(SESSION_ME, btn.dataset.lm);
+        $('loginGate').classList.add('hidden');
+        render();
+      };
+    });
+  }
+
+  $('mePillBtn').onclick = openLoginSheet;
+  $('closeAccountSheet').onclick = () => $('accountSheet').classList.remove('open');
+
+  $('logoutBtn').onclick = () => {
+    safeSessionRemove(SESSION_ME);
+    $('accountSheet').classList.remove('open');
+    $('recordSheet').classList.remove('open');
+    render();
+    openLoginSheet();
+  };
+
+  const NOVEL_TOPICS = [
+    { q: '기억에 남은 문장이나 장면', a: '', answers: {} },
+    { q: '이해됐던 것 / 아쉬웠던 것', a: '', answers: {} },
+    { q: '한 줄 평 & 누구한테 추천?', a: '', answers: {} },
+  ];
+
+  const NONFICTION_TOPICS = [
+    { q: '핵심이 뭐였던 것 같아?', a: '', answers: {} },
+    { q: '공감된 부분 / 별로였던 부분', a: '', answers: {} },
+    { q: '내 생활에 써먹을 거 하나', a: '', answers: {} },
+  ];
+
+  function defaultTopicsFor(genre) {
+    const base = !isLiterature(genre) ? NONFICTION_TOPICS : NOVEL_TOPICS;
+    return base.map((t) => ({ q: t.q, a: '', answers: {} }));
+  }
+
+  function renderRecordTopics(b) {
+    const el = $('recTopics');
+    if (!Array.isArray(b.topics) || b.topics.length === 0) {
+      b.topics = defaultTopicsFor(b.genre);
+    }
+    const topics = b.topics;
+    if (!topics.length) {
+      el.innerHTML = `<p class="rec-empty">아직 토론 질문이 없어요. 오른쪽 위 수정에서 추가할 수 있어요.</p>`;
+      return;
+    }
+
+    const today = new Date().toISOString().slice(0, 10);
+    const hasFutureDate = Boolean(b.meetingDate && today < b.meetingDate);
+    const unlocked = Boolean(b.deepRevealed) || !hasFutureDate;
+
+    const sumBtn = $('openSummaryBtn');
+    if (sumBtn) {
+      if (unlocked) {
+        sumBtn.disabled = false;
+        sumBtn.textContent = '다 같이 보기';
+      } else {
+        sumBtn.disabled = true;
+        sumBtn.textContent = `${b.meetingDate} 열림`;
+      }
+    }
+
+    el.innerHTML = topics.map((t, ti) => {
+      const answers = (t && t.answers && typeof t.answers === 'object') ? t.answers : {};
+      const me = getCurrentMember();
+      const visibleMembers = unlocked ? MEMBERS : (me ? [me] : []);
+      const filledRows = visibleMembers
+        .filter((m) => answers[m] && String(answers[m]).trim())
+        .map((m) => `<div class="ans-row" data-ti="${ti}" data-m="${esc(m)}">
+          <span class="ans-name">${esc(m)}</span>
+          <span class="ans-text">${esc(answers[m])}</span>
+        </div>`).join('');
+
+      const myVal = me ? (answers[me] || '') : '';
+      const editorHtml = me
+        ? `<div class="ans-editor" style="margin-top:8px;">
+            <textarea class="textarea inline-ans-input" data-ti="${ti}" placeholder="한 마디 적기" style="min-height:56px;">${esc(myVal)}</textarea>
+            <div class="ans-editor-actions">
+              <span class="ans-saved-msg" data-ti="${ti}" style="font-size:12px;color:var(--quiet);margin-right:auto;"></span>
+              <button type="button" class="btn-key inline-ans-save" data-ti="${ti}" style="min-height:36px;border-radius:10px;padding:0 14px;font-size:13px;">${myVal ? '수정' : '저장'}</button>
+            </div>
+          </div>`
+        : '';
+
+      return `<div class="topic-card">
+        <p class="topic-q">Q${ti + 1}. ${esc(t.q)}</p>
+        ${t.a ? `<div class="ans-row" style="cursor:default;margin-bottom:7px;"><span class="ans-name">메모</span><span class="ans-text">${esc(t.a)}</span></div>` : ''}
+        ${filledRows ? `<div class="ans-list">${filledRows}</div>` : `<p class="rec-empty" style="margin:0 0 4px;">아직 없음</p>`}
+        ${editorHtml}
+      </div>`;
+    }).join('');
+
+    // Deep discussion topics — revealed only on/after meetingDate or when deepRevealed === true
+    const deep = Array.isArray(b.deepTopics) ? b.deepTopics : [];
+    if (deep.length > 0) {
+      const today = new Date().toISOString().slice(0, 10);
+      const isRevealed = Boolean(b.deepRevealed) || (b.meetingDate && today >= b.meetingDate);
+      if (isRevealed) {
+        el.innerHTML += `<div class="rec-label" style="margin:14px 0 8px;">깊은 토론 의제</div>` + deep.map((d, di) =>
+          `<div class="topic-card" style="background:rgba(255,255,255,.72);">
+            <p class="topic-q" style="font-family:'Hahmlet',Georgia,serif;">심화 ${di + 1}. ${esc(d.q)}</p>
+          </div>`
+        ).join('');
+      } else {
+        el.innerHTML += `<p class="rec-empty" style="margin-top:8px;">🔒 심화 질문 ${deep.length}개 · ${b.meetingDate ? esc(b.meetingDate) + ' 열림' : '모임날 열림'}</p>`;
+      }
+    }
+
+    el.querySelectorAll('.inline-ans-save').forEach((btn) => {
+      btn.onclick = () => {
+        const ti = Number(btn.dataset.ti);
+        const me = getCurrentMember();
+        if (!me) { openLoginSheet(); return; }
+        const inp = el.querySelector(`.inline-ans-input[data-ti="${ti}"]`);
+        const val = (inp ? inp.value : '').trim();
+        let cur = null;
+        try { cur = JSON.parse(safeGet(BOOK_PREFIX + activeBookId) || 'null'); } catch (_) {}
+        if (!cur) return;
+        if (!Array.isArray(cur.topics) || cur.topics.length === 0) {
+          cur.topics = defaultTopicsFor(cur.genre);
+        }
+        if (!cur.topics[ti]) return;
+        if (!cur.topics[ti].answers || typeof cur.topics[ti].answers !== 'object') {
+          cur.topics[ti].answers = {};
+        }
+        if (val) cur.topics[ti].answers[me] = val;
+        else delete cur.topics[ti].answers[me];
+        safeSet(BOOK_PREFIX + activeBookId, JSON.stringify(cur));
+        renderRecordTopics(cur);
+        render();
+      };
+    });
+  }
+
+  $('openEditFromRecord').onclick = () => {
+    $('recordSheet').classList.remove('open');
+    if (activeBookId) openEditSheet(activeBookId);
+  };
+  $('closeRecordSheet').onclick = () => $('recordSheet').classList.remove('open');
+
+  // ===== Edit Sheet =====
+  function renderTopicsEditor() {
+    // Topics are edited directly inside the book view (Q1~Q3) to avoid duplicate editors.
+  }
+
+  function openEditSheet(id) {
+    editingId = id;
+    deleteArmed = false;
+    $('deleteBookBtn').classList.remove('armed');
+    $('deleteBookBtn').textContent = '빼기';
+
+    if (id) {
+      let b = null;
+      try { b = JSON.parse(safeGet(BOOK_PREFIX + id) || 'null'); } catch (_) {}
+      if (!b) return;
+      $('editSheetTitle').textContent = '책 정보 수정';
+      $('fTitle').value = b.title || '';
+      $('fMonth').value = b.month || '';
+      $('fGenre').value = b.genre === '문학' ? '소설' : (b.genre || '소설');
+      $('fAuthor').value = b.author || '';
+      $('fMeetingDate').value = b.meetingDate || '';
+      draftSpine = colorForBook(b);
+      draftCover = b.cover || '';
+      draftTopics = Array.isArray(b.topics) ? b.topics.map((x) => ({ ...x })) : [];
+      draftQuotes = Array.isArray(b.quotes) ? b.quotes.map((x) => ({ ...x })) : [];
+      $('deleteBookBtn').classList.remove('hidden');
+    } else {
+      const now = new Date();
+      const all = loadBooksChrono();
+      const latest = all[all.length - 1];
+      const nextGenre = latest && isLiterature(latest.genre) ? '철학/사상' : '소설';
+      $('editSheetTitle').textContent = '새 책 꽂기';
+      $('fTitle').value = '';
+      $('fMonth').value = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+      $('fGenre').value = nextGenre;
+      $('fAuthor').value = '';
+      $('fMeetingDate').value = '';
+      draftSpine = colorForBook({ genre: nextGenre });
+      draftCover = '';
+      draftTopics = [];
+      draftQuotes = [];
+      $('deleteBookBtn').classList.add('hidden');
+    }
+    $('editSheet').classList.add('open');
+  }
+
+  $('saveBookBtn').onclick = () => {
+    const title = $('fTitle').value.trim();
+    if (!title) { $('fTitle').focus(); return; }
+
+    let existingComments = [];
+    let existingScores = {};
+    let existingScore = 0;
+    let existingReview = '';
+    let existingCover = '';
+    let existingQuotes = [];
+    let existingDeepTopics = [];
+    let existingDeepRevealed = false;
+    if (editingId) {
+      try {
+        const old = JSON.parse(safeGet(BOOK_PREFIX + editingId) || 'null');
+        if (old && Array.isArray(old.comments)) existingComments = old.comments;
+        if (old && old.scores && typeof old.scores === 'object') existingScores = old.scores;
+        if (old && Number(old.score) > 0) existingScore = Number(old.score);
+        if (old && typeof old.review === 'string') existingReview = old.review;
+        if (old && typeof old.cover === 'string') existingCover = old.cover;
+        if (old && Array.isArray(old.quotes)) existingQuotes = old.quotes;
+        if (old && Array.isArray(old.deepTopics)) existingDeepTopics = old.deepTopics;
+        if (old && old.deepRevealed) existingDeepRevealed = Boolean(old.deepRevealed);
+      } catch (_) {}
+    }
+
+    const genre = $('fGenre').value;
+    const topicsToSave = draftTopics.length > 0 ? draftTopics : defaultTopicsFor(genre);
+    const id = editingId || ('b-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6));
+    safeSet(BOOK_PREFIX + id, JSON.stringify({
+      id, title, month: $('fMonth').value, genre,
+      score: existingScore, scores: existingScores, author: $('fAuthor').value.trim(),
+      meetingDate: $('fMeetingDate').value || '',
+      spine: draftSpine,
+      cover: existingCover, review: existingReview,
+      topics: topicsToSave,
+      deepTopics: existingDeepTopics,
+      deepRevealed: existingDeepRevealed,
+      quotes: existingQuotes, comments: existingComments
+    }));
+    $('editSheet').classList.remove('open');
+    render();
+  };
+
+  $('deleteBookBtn').onclick = () => {
+    if (!editingId) return;
+    if (!deleteArmed) {
+      deleteArmed = true;
+      $('deleteBookBtn').classList.add('armed');
+      $('deleteBookBtn').textContent = '한 번 더 누르면 삭제돼요';
+      return;
+    }
+    safeRemove(BOOK_PREFIX + editingId);
+    $('editSheet').classList.remove('open');
+    render();
+  };
+
+  $('addBookBtn').onclick = () => openEditSheet(null);
+  $('closeEditSheet').onclick = () => $('editSheet').classList.remove('open');
+
+  $('addVoteBtn').onclick = () => {
+    const book = $('vBook').value.trim();
+    if (!book) { $('vBook').focus(); return; }
+    const list = loadVotes();
+    list.push({ id: 'v-' + Date.now(), book, by: $('vBy').value.trim(), genre: $('vGenre').value, count: 0 });
+    safeSet(KEY_VOTES, JSON.stringify(list));
+    $('vBook').value = ''; $('vBy').value = '';
+    render();
+  };
+
+  document.querySelectorAll('.pill').forEach((p) => {
+    p.onclick = () => { yearFilter = p.dataset.year; render(); };
+  });
+
+  $('toggleViewBtn').onclick = () => { viewMode = 'list'; render(); };
+  $('toggleShelfBtn').onclick = () => { viewMode = 'shelf'; render(); };
+
+  function setTab(which) {
+    $('tabBooks').classList.toggle('active', which === 'books');
+    $('tabQuotes').classList.toggle('active', which === 'quotes');
+    $('tabPlan').classList.toggle('active', which === 'plan');
+    $('booksSection').classList.toggle('hidden', which !== 'books');
+    $('quotesSection').classList.toggle('hidden', which !== 'quotes');
+    $('planSection').classList.toggle('hidden', which !== 'plan');
+    if (which === 'books') render();
+  }
+  function setManualTab(which) {
+    $('mTabRules').classList.toggle('active', which === 'rules');
+    $('mTabVotes').classList.toggle('active', which === 'votes');
+    $('mTabGoals').classList.toggle('active', which === 'goals');
+    $('manualPaneRules').classList.toggle('hidden', which !== 'rules');
+    $('manualPaneVotes').classList.toggle('hidden', which !== 'votes');
+    $('manualPaneGoals').classList.toggle('hidden', which !== 'goals');
+  }
+  $('mTabRules').onclick = () => setManualTab('rules');
+  $('mTabVotes').onclick = () => setManualTab('votes');
+  $('mTabGoals').onclick = () => setManualTab('goals');
+
+  $('tabBooks').onclick = () => setTab('books');
+  $('tabQuotes').onclick = () => setTab('quotes');
+  $('tabPlan').onclick = () => setTab('plan');
+
+  $('clubTitleBtn').onclick = () => {
+    const c = loadClub();
+    $('cName').value = c.name || '';
+    $('cSub').value = c.sub || '';
+    $('clubSheet').classList.add('open');
+  };
+  $('closeClubSheet').onclick = () => $('clubSheet').classList.remove('open');
+  $('saveClubBtn').onclick = () => {
+    safeSet(KEY_CLUB, JSON.stringify({
+      name: $('cName').value.trim() || '독서 모임 책장',
+      sub: $('cSub').value.trim()
+    }));
+    $('clubSheet').classList.remove('open');
+    render();
+  };
+
+  $('openSummaryBtn').onclick = () => {
+    if (!activeBookId) return;
+    let b = null;
+    try { b = JSON.parse(safeGet(BOOK_PREFIX + activeBookId) || 'null'); } catch (_) {}
+    if (!b) return;
+    $('summarySheetTitle').textContent = `${b.title} · 모두의 의견`;
+    const sc = (b.scores && typeof b.scores === 'object') ? b.scores : {};
+    const scoreRows = MEMBERS.map((m) => {
+      const v = Number(sc[m]);
+      const disp = (Number.isFinite(v) && v > 0) ? `${v.toFixed(1)}` : '-';
+      return `<div class="score-cell"><div class="score-cell-name">${esc(m)}</div><div class="score-cell-val">${esc(disp)}</div></div>`;
+    }).join('');
+    const topics = (Array.isArray(b.topics) && b.topics.length) ? b.topics : defaultTopicsFor(b.genre);
+    const qHtml = topics.map((t, ti) => {
+      const answers = (t && t.answers && typeof t.answers === 'object') ? t.answers : {};
+      const rows = MEMBERS.map((m) => {
+        const txt = answers[m] && String(answers[m]).trim();
+        return `<div class="ans-row" style="cursor:default;margin-bottom:6px;">
+          <span class="ans-name">${esc(m)}</span>
+          <span class="ans-text" style="${txt ? '' : 'color:var(--faint);'}">${txt ? esc(txt) : '아직 작성 전'}</span>
+        </div>`;
+      }).join('');
+      return `<div class="topic-card" style="background:rgba(255,255,255,.78);">
+        <p class="topic-q" style="font-family:'Hahmlet',Georgia,serif;">Q${ti + 1}. ${esc(t.q)}</p>
+        <div class="ans-list">${rows}</div>
+      </div>`;
+    }).join('');
+    $('summarySheetBody').innerHTML = `
+      <div class="rec-sec" style="margin-top:0;">
+        <p class="rec-label">멤버별 평점 · 평균 ${esc(fmtScore(effectiveScore(b)))}</p>
+        <div class="scores-grid">${scoreRows}</div>
+      </div>
+      <div class="rec-sec" style="margin-bottom:0;">
+        <p class="rec-label">Q1~Q3 답변</p>
+        ${qHtml}
+      </div>`;
+    $('summarySheet').classList.add('open');
+  };
+  $('closeSummarySheet').onclick = () => $('summarySheet').classList.remove('open');
+
+  ['recordSheet', 'editSheet', 'clubSheet', 'accountSheet', 'summarySheet'].forEach((sid) => {
+    $(sid).addEventListener('click', (e) => {
+      if (e.target === $(sid)) $(sid).classList.remove('open');
+    });
+  });
+
+  window.addEventListener('resize', () => {
+    if (viewMode === 'shelf') {
+      const all = loadBooksChrono();
+      renderShelves(yearFilter === 'all' ? all : all.filter((b) => (b.month || '').startsWith(yearFilter)));
+    }
+  });
+
+  seedFromNotebook();
+  render();
+  if (!getCurrentMember()) {
+    openLoginSheet();
+  }
+})();
+</script>
+</body>
+</html>
