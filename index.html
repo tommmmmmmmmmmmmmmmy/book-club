@@ -1042,6 +1042,57 @@ body {
   margin-top: -2px;
 }
 
+.progress-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 8px;
+  border-radius: 999px;
+  background: linear-gradient(to right, #6A9B7E 0%, #6A9B7E var(--pct, 0%), var(--fill) var(--pct, 0%), var(--fill) 100%);
+  outline: none;
+  cursor: pointer;
+}
+
+.progress-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #6A9B7E;
+  border: 3px solid #FFFFFF;
+  box-shadow: 0 2px 8px rgb(106 155 126 / .40);
+  cursor: pointer;
+}
+
+.score-cell.done {
+  background: rgba(216, 227, 218, 0.72);
+  border-color: rgba(106, 155, 126, 0.45);
+}
+
+.score-cell.done .score-cell-val {
+  color: #2E6144;
+}
+
+.done-toggle {
+  min-height: 30px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(106, 155, 126, 0.45);
+  background: rgba(255, 255, 255, 0.78);
+  color: #2E6144;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background .15s ease, color .15s ease;
+}
+
+.done-toggle.active {
+  background: #6A9B7E;
+  border-color: #6A9B7E;
+  color: #FFFFFF;
+}
+
 .kyobo-link {
   display: inline-block;
   margin-top: 8px;
@@ -1319,6 +1370,24 @@ body {
           <h3 class="record-meta-title" id="recTitle"></h3>
           <p class="record-meta-sub" id="recSub"></p>
           <span class="record-score-pill" id="recScore"></span>
+        </div>
+      </div>
+
+      <div class="rec-sec">
+        <p class="rec-label" id="memberProgressLabel">읽은 정도</p>
+        <div class="scores-grid" id="memberProgressGrid"></div>
+        <div class="my-score-row" id="myProgressRow">
+          <div class="slider-head">
+            <span class="slider-num" id="myProgressNum" style="font-size:14.5px;">0%</span>
+            <button type="button" class="done-toggle" id="toggleDoneBtn">완독</button>
+          </div>
+          <input class="progress-slider" id="myProgressInput" type="range" step="1" min="0" max="100" value="0">
+          <div class="slider-ticks"><span>0%</span><span>25%</span><span>50%</span><span>75%</span><span>100%</span></div>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <button type="button" class="btn-key" id="saveMyProgressBtn" style="flex:1;min-height:44px;border-radius:12px;padding:0 14px;font-size:13.5px;">저장</button>
+            <button type="button" class="btn-fill hidden" id="deleteMyProgressBtn" style="min-height:44px;border-radius:12px;padding:0 14px;font-size:13.5px;">지우기</button>
+          </div>
+          <span id="myProgressFeedback" style="font-size:12px;color:var(--quiet);min-height:16px;"></span>
         </div>
       </div>
 
@@ -1920,6 +1989,7 @@ body {
     $('recSub').textContent = [fmtMonthFull(b.month), b.genre || '문학', b.author].filter(Boolean).join(' · ');
     $('recScore').textContent = `평균 평점 ${fmtScore(effectiveScore(b))} / 5`;
 
+    renderMemberProgress(b);
     renderMemberScores(b);
 
     $('recReview').innerHTML = b.review
@@ -1944,6 +2014,109 @@ body {
     const full = Math.round(num);
     return '★'.repeat(Math.max(0, Math.min(5, full))) + '☆'.repeat(Math.max(0, 5 - full));
   }
+
+  function renderMemberProgress(b) {
+    const me = getCurrentMember();
+    const pr = (b.progress && typeof b.progress === 'object') ? b.progress : {};
+    const doneCount = MEMBERS.filter((m) => Number(pr[m]) >= 100).length;
+    $('memberProgressLabel').textContent = me
+      ? `읽은 정도 · ${me} (완독 ${doneCount}/${MEMBERS.length})`
+      : `읽은 정도 (완독 ${doneCount}/${MEMBERS.length})`;
+    $('memberProgressGrid').innerHTML = MEMBERS.map((m) => {
+      const raw = pr[m];
+      const hasVal = raw !== undefined && raw !== null && raw !== '' && Number.isFinite(Number(raw));
+      const v = hasVal ? Math.max(0, Math.min(100, Math.round(Number(raw)))) : -1;
+      const disp = hasVal ? (v >= 100 ? '완독' : `${v}%`) : '-';
+      const cls = `score-cell${me === m ? ' mine' : ''}${v >= 100 ? ' done' : ''}`;
+      return `<div class="${cls}">
+        <div class="score-cell-name">${esc(m)}</div>
+        <div class="score-cell-val">${esc(disp)}</div>
+      </div>`;
+    }).join('');
+
+    const inp = $('myProgressInput');
+    const btn = $('saveMyProgressBtn');
+    const delBtn = $('deleteMyProgressBtn');
+    const numEl = $('myProgressNum');
+    const doneBtn = $('toggleDoneBtn');
+    if (me) {
+      const hasSaved = pr[me] !== undefined && pr[me] !== null && pr[me] !== '' && Number.isFinite(Number(pr[me]));
+      const v = hasSaved ? Math.max(0, Math.min(100, Math.round(Number(pr[me])))) : 0;
+      inp.disabled = false;
+      doneBtn.disabled = false;
+      inp.value = String(v);
+      inp.style.setProperty('--pct', `${v}%`);
+      numEl.textContent = !hasSaved
+        ? '아직 미기록'
+        : (v >= 100 ? '완독!' : `${v}% 읽음`);
+      doneBtn.classList.toggle('active', v >= 100);
+      doneBtn.textContent = v >= 100 ? '완독 ✓' : '완독';
+      btn.textContent = hasSaved ? '수정' : '저장';
+      delBtn.classList.toggle('hidden', !hasSaved);
+    } else {
+      inp.disabled = true;
+      doneBtn.disabled = true;
+      inp.value = '0';
+      inp.style.setProperty('--pct', '0%');
+      numEl.textContent = '로그인 필요';
+      doneBtn.classList.remove('active');
+      doneBtn.textContent = '완독';
+      btn.textContent = '로그인';
+      delBtn.classList.add('hidden');
+    }
+  }
+
+  function showProgressFeedback(msg) {
+    $('myProgressFeedback').textContent = msg;
+    setTimeout(() => {
+      if ($('myProgressFeedback').textContent === msg) $('myProgressFeedback').textContent = '';
+    }, 1800);
+  }
+
+  $('myProgressInput').addEventListener('input', () => {
+    const v = Math.max(0, Math.min(100, Math.round(Number($('myProgressInput').value) || 0)));
+    $('myProgressInput').style.setProperty('--pct', `${v}%`);
+    $('myProgressNum').textContent = v >= 100 ? '완독!' : `${v}% 읽음`;
+    $('toggleDoneBtn').classList.toggle('active', v >= 100);
+    $('toggleDoneBtn').textContent = v >= 100 ? '완독 ✓' : '완독';
+    $('myProgressFeedback').textContent = '';
+  });
+
+  $('toggleDoneBtn').onclick = () => {
+    const me = getCurrentMember();
+    if (!me) { openLoginSheet(); return; }
+    const curVal = Math.round(Number($('myProgressInput').value) || 0);
+    const nextVal = curVal >= 100 ? 0 : 100;
+    $('myProgressInput').value = String(nextVal);
+    $('myProgressInput').dispatchEvent(new Event('input'));
+  };
+
+  $('saveMyProgressBtn').onclick = () => {
+    const me = getCurrentMember();
+    if (!me) { openLoginSheet(); return; }
+    const v = Math.max(0, Math.min(100, Math.round(Number($('myProgressInput').value) || 0)));
+    let cur = null;
+    try { cur = JSON.parse(safeGet(BOOK_PREFIX + activeBookId) || 'null'); } catch (_) {}
+    if (!cur) return;
+    if (!cur.progress || typeof cur.progress !== 'object') cur.progress = {};
+    const existed = cur.progress[me] !== undefined && cur.progress[me] !== null && cur.progress[me] !== '';
+    cur.progress[me] = v;
+    safeSet(BOOK_PREFIX + activeBookId, JSON.stringify(cur));
+    renderMemberProgress(cur);
+    showProgressFeedback(existed ? '수정됨' : '저장됨');
+  };
+
+  $('deleteMyProgressBtn').onclick = () => {
+    const me = getCurrentMember();
+    if (!me) { openLoginSheet(); return; }
+    let cur = null;
+    try { cur = JSON.parse(safeGet(BOOK_PREFIX + activeBookId) || 'null'); } catch (_) {}
+    if (!cur || !cur.progress) return;
+    delete cur.progress[me];
+    safeSet(BOOK_PREFIX + activeBookId, JSON.stringify(cur));
+    renderMemberProgress(cur);
+    showProgressFeedback('지움');
+  };
 
   function renderMemberScores(b) {
     const me = getCurrentMember();
@@ -2262,6 +2435,7 @@ body {
 
     let existingComments = [];
     let existingScores = {};
+    let existingProgress = {};
     let existingScore = 0;
     let existingReview = '';
     let existingCover = '';
@@ -2273,6 +2447,7 @@ body {
         const old = JSON.parse(safeGet(BOOK_PREFIX + editingId) || 'null');
         if (old && Array.isArray(old.comments)) existingComments = old.comments;
         if (old && old.scores && typeof old.scores === 'object') existingScores = old.scores;
+        if (old && old.progress && typeof old.progress === 'object') existingProgress = old.progress;
         if (old && Number(old.score) > 0) existingScore = Number(old.score);
         if (old && typeof old.review === 'string') existingReview = old.review;
         if (old && typeof old.cover === 'string') existingCover = old.cover;
@@ -2287,7 +2462,7 @@ body {
     const id = editingId || ('b-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6));
     safeSet(BOOK_PREFIX + id, JSON.stringify({
       id, title, month: $('fMonth').value, genre,
-      score: existingScore, scores: existingScores, author: $('fAuthor').value.trim(),
+      score: existingScore, scores: existingScores, progress: existingProgress, author: $('fAuthor').value.trim(),
       meetingDate: $('fMeetingDate').value || '',
       spine: draftSpine,
       cover: existingCover, review: existingReview,
@@ -2380,6 +2555,15 @@ body {
     try { b = JSON.parse(safeGet(BOOK_PREFIX + activeBookId) || 'null'); } catch (_) {}
     if (!b) return;
     $('summarySheetTitle').textContent = `${b.title} · 모두의 의견`;
+    const pr = (b.progress && typeof b.progress === 'object') ? b.progress : {};
+    const doneCount = MEMBERS.filter((m) => Number(pr[m]) >= 100).length;
+    const progressRows = MEMBERS.map((m) => {
+      const raw = pr[m];
+      const hasVal = raw !== undefined && raw !== null && raw !== '' && Number.isFinite(Number(raw));
+      const v = hasVal ? Math.max(0, Math.min(100, Math.round(Number(raw)))) : -1;
+      const disp = hasVal ? (v >= 100 ? '완독' : `${v}%`) : '-';
+      return `<div class="score-cell${v >= 100 ? ' done' : ''}"><div class="score-cell-name">${esc(m)}</div><div class="score-cell-val">${esc(disp)}</div></div>`;
+    }).join('');
     const sc = (b.scores && typeof b.scores === 'object') ? b.scores : {};
     const scoreRows = MEMBERS.map((m) => {
       const v = Number(sc[m]);
@@ -2403,6 +2587,10 @@ body {
     }).join('');
     $('summarySheetBody').innerHTML = `
       <div class="rec-sec" style="margin-top:0;">
+        <p class="rec-label">멤버별 읽은 정도 · 완독 ${doneCount}/${MEMBERS.length}</p>
+        <div class="scores-grid">${progressRows}</div>
+      </div>
+      <div class="rec-sec">
         <p class="rec-label">멤버별 평점 · 평균 ${esc(fmtScore(effectiveScore(b)))}</p>
         <div class="scores-grid">${scoreRows}</div>
       </div>
