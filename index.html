@@ -208,9 +208,9 @@ body {
   box-shadow: 0 8px 24px rgb(45 40 32 / .05);
 }
 
-/* ===== ANALOG LIGHT-OAK BOOKSHELF (UNIFORM HEIGHT) ===== */
+/* ===== EDITORIAL BOOKSHELF (UNIFORM PRINTED BOOK SPINES) ===== */
 .shelf-unit {
-  margin-bottom: 28px;
+  margin-bottom: 30px;
 }
 .shelf-unit:last-child {
   margin-bottom: 6px;
@@ -219,102 +219,103 @@ body {
 .shelf-books {
   display: flex;
   align-items: flex-end;
-  gap: 5px;
-  padding: 6px 8px 0;
+  gap: 3px;
+  padding: 6px 10px 0;
 }
 
-/* Frosted acrylic + warm paper shelf plank */
+/* Solid warm light-oak shelf plank */
 .shelf-line {
-  height: 11px;
-  background: linear-gradient(180deg, rgb(255 255 255 / .82) 0%, rgb(228 224 216 / .52) 100%);
-  -webkit-backdrop-filter: blur(10px);
-  backdrop-filter: blur(10px);
-  border: 1px solid rgb(255 255 255 / .76);
-  border-radius: 3px 3px 5px 5px;
+  height: 13px;
+  background: linear-gradient(180deg, #E2D4BF 0%, #CFBFA5 58%, #BFA98C 100%);
+  border: 1px solid rgb(138 112 80 / .28);
+  border-top: 1px solid rgb(255 250 240 / .65);
+  border-radius: 2px 2px 4px 4px;
   box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / .9),
-    0 8px 18px -4px rgb(55 48 38 / .13);
+    inset 0 2px 0 rgb(255 252 246 / .42),
+    0 9px 18px -5px rgb(55 42 26 / .22);
   position: relative;
 }
 
+/* Matte cream printed book spine with hinge creases & solid genre band */
 .spine {
   appearance: none;
-  border: 1px solid rgb(255 255 255 / .68);
+  border: 1px solid #D9D1C3;
   border-bottom: 0;
   margin: 0;
   padding: 0;
-  height: 240px; /* Exact uniform height for every book */
+  height: 212px; /* Uniform editorial height for every book */
   flex: 0 0 auto;
-  border-radius: 5px 5px 1px 1px;
-  color: #24211D;
+  border-radius: 2px 2px 0 0;
+  background: #FAF6EE;
+  color: #26211B;
   cursor: pointer;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: space-between;
+  align-items: stretch;
+  justify-content: flex-start;
   position: relative;
   overflow: hidden;
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
   box-shadow:
-    inset 3px 0 6px rgb(255 255 255 / .65),
-    inset -3px 0 6px rgb(0 0 0 / .04),
-    0 4px 10px rgb(45 40 32 / .07);
+    inset 3px 0 0 rgb(255 255 255 / .55),
+    inset 4px 0 0 rgb(0 0 0 / .05),
+    inset -3px 0 0 rgb(0 0 0 / .055),
+    inset -1px 0 0 rgb(0 0 0 / .08),
+    1px 0 3px rgb(40 30 18 / .08);
   transition: transform 150ms cubic-bezier(.22, 1, .36, 1), box-shadow 150ms ease-out;
   -webkit-user-select: none;
   user-select: none;
 }
 
-/* Subtle translucent tracing-paper sheen */
 .spine::before {
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(105deg, rgb(255 255 255 / .46) 0%, rgb(255 255 255 / .08) 38%, transparent 62%, rgb(255 255 255 / .24) 100%);
+  background: repeating-linear-gradient(
+    90deg,
+    transparent,
+    transparent 2px,
+    rgb(120 102 78 / .018) 2px,
+    rgb(120 102 78 / .018) 3px
+  );
   pointer-events: none;
 }
 
 .spine:active {
-  transform: translateY(-9px);
+  transform: translateY(-10px);
   box-shadow:
-    inset 3px 0 6px rgb(255 255 255 / .7),
-    0 12px 22px rgb(45 40 32 / .14);
-}
-
-.spine.has-spine-img {
-  background: transparent;
-  border: 0;
-  border-radius: 2px 2px 1px 1px;
-  padding: 0;
-  width: auto !important;
-  min-width: 22px;
-  max-width: 68px;
-  box-shadow:
-    0 4px 12px rgb(45 40 32 / .16);
-}
-.spine.has-spine-img::before {
-  display: none;
-}
-.spine.has-spine-img img {
-  height: 100%;
-  width: auto;
-  max-width: 68px;
-  object-fit: cover;
-  display: block;
+    inset 3px 0 0 rgb(255 255 255 / .6),
+    inset 4px 0 0 rgb(0 0 0 / .06),
+    inset -3px 0 0 rgb(0 0 0 / .06),
+    0 12px 22px rgb(45 34 20 / .18);
+  z-index: 2;
 }
 
 .spine-month {
   width: 100%;
   text-align: center;
-  padding: 5px 0 4px;
-  margin-top: 6px;
+  padding: 9px 2px 7px;
   font-family: "JetBrains Mono", Pretendard, monospace;
-  font-size: 9.5px;
-  font-weight: 600;
-  color: rgb(36 33 29 / .62);
-  border-top: 1px solid rgb(36 33 29 / .12);
-  border-bottom: 1px solid rgb(36 33 29 / .09);
+  font-size: 9px;
+  font-weight: 700;
+  color: #5C5347;
   letter-spacing: -0.02em;
+  line-height: 1;
+}
+
+.spine-band {
+  width: 100%;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 2px 8px;
+  border-top: 1px solid rgb(0 0 0 / .08);
+  border-bottom: 1px solid rgb(0 0 0 / .12);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .18);
+  color: #FFFBF5;
+  overflow: hidden;
+  min-height: 0;
 }
 
 .spine-title {
@@ -324,53 +325,68 @@ body {
   font-size: 12.5px;
   font-weight: 700;
   line-height: 1.05;
-  letter-spacing: 0.02em;
-  flex: 1;
+  letter-spacing: 0.03em;
+  color: #FFFBF5;
   display: flex;
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  max-height: 168px;
-  padding: 2px 0;
+  max-height: 112px;
 }
 
 .spine-title.sm {
   font-size: 10.5px;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.01em;
 }
 
-/* Cream library call-number sticker at foot of spine */
+.spine-foot {
+  width: 100%;
+  padding: 7px 2px 9px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  background: #FAF6EE;
+}
+
+.spine-author {
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+  font-family: "Hahmlet", Georgia, serif;
+  font-size: 8.5px;
+  font-weight: 600;
+  color: #6B6153;
+  letter-spacing: 0.01em;
+  max-height: 36px;
+  overflow: hidden;
+  line-height: 1;
+}
+
 .spine-score {
-  margin-bottom: 7px;
-  padding: 2px 5px;
-  background: rgb(255 253 248 / .78);
-  border-radius: 3px;
   font-family: "JetBrains Mono", Pretendard, monospace;
-  font-size: 9.5px;
+  font-size: 8.5px;
   font-weight: 700;
-  color: #3B352C;
-  box-shadow: 0 1px 1px rgb(0 0 0 / .06);
+  color: #4A4238;
+  letter-spacing: -0.02em;
+  padding-top: 3px;
+  border-top: 1px solid #DFD7C8;
+  width: 68%;
+  text-align: center;
 }
 
 .spine-dot {
-  width: 4px;
-  height: 4px;
-  border-radius: 50%;
-  background: #5E5649;
-  position: absolute;
-  top: 2px;
-  right: 4px;
+  display: none;
 }
 
 .ghost-spine {
   appearance: none;
-  border: 1.5px dashed #CFC6B7;
-  background: rgb(255 255 255 / .5);
-  color: var(--quiet);
-  height: 240px;
-  width: 44px;
+  border: 1.5px dashed #C7B9A4;
+  background: rgb(250 246 238 / .7);
+  color: #7D7160;
+  height: 212px;
+  width: 40px;
   flex: 0 0 auto;
-  border-radius: 4px 4px 1px 1px;
+  border-radius: 2px 2px 0 0;
   cursor: pointer;
   font-family: "Hahmlet", Georgia, serif;
   font-size: 18px;
@@ -382,7 +398,7 @@ body {
 }
 .ghost-spine:active {
   transform: translateY(-4px);
-  background: #FFFFFF;
+  background: #FAF6EE;
 }
 
 .shelf-caption {
@@ -1472,14 +1488,14 @@ body {
         <button type="button" class="text-btn" id="toggleViewBtn">목록으로 보기</button>
       </div>
       <div style="display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:8px;padding-top:8px;border-top:1px solid rgba(31,36,41,0.06);font-size:11.5px;color:var(--quiet);" aria-label="분류별 책등 색">
-        <span style="display:inline-flex;align-items:center;gap:4px;"><span style="width:9px;height:9px;border-radius:3px;background:#EAD8DA;display:inline-block;border:1px solid rgba(0,0,0,0.08);"></span>소설</span>
-        <span style="display:inline-flex;align-items:center;gap:4px;"><span style="width:9px;height:9px;border-radius:3px;background:#EFE6CE;display:inline-block;border:1px solid rgba(0,0,0,0.08);"></span>산문/에세이</span>
-        <span style="display:inline-flex;align-items:center;gap:4px;"><span style="width:9px;height:9px;border-radius:3px;background:#E8CFCF;display:inline-block;border:1px solid rgba(0,0,0,0.08);"></span>시</span>
-        <span style="display:inline-flex;align-items:center;gap:4px;"><span style="width:9px;height:9px;border-radius:3px;background:#D6E1EA;display:inline-block;border:1px solid rgba(0,0,0,0.08);"></span>철학/사상</span>
-        <span style="display:inline-flex;align-items:center;gap:4px;"><span style="width:9px;height:9px;border-radius:3px;background:#D8E3DA;display:inline-block;border:1px solid rgba(0,0,0,0.08);"></span>사회/경제</span>
-        <span style="display:inline-flex;align-items:center;gap:4px;"><span style="width:9px;height:9px;border-radius:3px;background:#E8DFD3;display:inline-block;border:1px solid rgba(0,0,0,0.08);"></span>과학/교양</span>
-        <span style="display:inline-flex;align-items:center;gap:4px;"><span style="width:9px;height:9px;border-radius:3px;background:#DFD9E8;display:inline-block;border:1px solid rgba(0,0,0,0.08);"></span>역사/인문</span>
-        <span style="display:inline-flex;align-items:center;gap:4px;"><span style="width:9px;height:9px;border-radius:3px;background:#DFE3E6;display:inline-block;border:1px solid rgba(0,0,0,0.08);"></span>기타</span>
+        <span style="display:inline-flex;align-items:center;gap:4px;"><span style="width:9px;height:9px;border-radius:2px;background:#B47066;display:inline-block;"></span>소설</span>
+        <span style="display:inline-flex;align-items:center;gap:4px;"><span style="width:9px;height:9px;border-radius:2px;background:#9A7B4C;display:inline-block;"></span>산문/에세이</span>
+        <span style="display:inline-flex;align-items:center;gap:4px;"><span style="width:9px;height:9px;border-radius:2px;background:#9E6B76;display:inline-block;"></span>시</span>
+        <span style="display:inline-flex;align-items:center;gap:4px;"><span style="width:9px;height:9px;border-radius:2px;background:#59758C;display:inline-block;"></span>철학/사상</span>
+        <span style="display:inline-flex;align-items:center;gap:4px;"><span style="width:9px;height:9px;border-radius:2px;background:#5B7A67;display:inline-block;"></span>사회/경제</span>
+        <span style="display:inline-flex;align-items:center;gap:4px;"><span style="width:9px;height:9px;border-radius:2px;background:#8A745E;display:inline-block;"></span>과학/교양</span>
+        <span style="display:inline-flex;align-items:center;gap:4px;"><span style="width:9px;height:9px;border-radius:2px;background:#746688;display:inline-block;"></span>역사/인문</span>
+        <span style="display:inline-flex;align-items:center;gap:4px;"><span style="width:9px;height:9px;border-radius:2px;background:#687179;display:inline-block;"></span>기타</span>
       </div>
     </div>
 
@@ -1588,11 +1604,6 @@ body {
           <div class="cover-act-row">
             <button type="button" class="cover-act-btn" id="uploadCoverBtn">표지 사진</button>
             <button type="button" class="cover-act-btn danger hidden" id="removeCoverBtn">삭제</button>
-          </div>
-          <input type="file" id="recSpineInput" accept="image/*" class="hidden">
-          <div class="cover-act-row">
-            <button type="button" class="cover-act-btn" id="uploadSpineBtn">책등 사진</button>
-            <button type="button" class="cover-act-btn danger hidden" id="removeSpineBtn">삭제</button>
           </div>
         </div>
         <div style="min-width:0;flex:1;">
@@ -1829,16 +1840,16 @@ body {
   };
 
   const CATEGORY_COLORS = {
-    '문학': '#EAD8DA',
-    '소설': '#EAD8DA',
-    '산문/에세이': '#EFE6CE',
-    '시': '#E8CFCF',
-    '철학/사상': '#D6E1EA',
-    '사회/경제': '#D8E3DA',
-    '과학/교양': '#E8DFD3',
-    '역사/인문': '#DFD9E8',
-    '에세이/전기': '#EFE6CE',
-    '비문학': '#DFE3E6'
+    '문학': '#B47066',
+    '소설': '#B47066',
+    '산문/에세이': '#9A7B4C',
+    '시': '#9E6B76',
+    '철학/사상': '#59758C',
+    '사회/경제': '#5B7A67',
+    '과학/교양': '#8A745E',
+    '역사/인문': '#746688',
+    '에세이/전기': '#9A7B4C',
+    '비문학': '#687179'
   };
 
   const LIT_GENRES = new Set(['문학', '소설', '산문/에세이', '시']);
@@ -2067,11 +2078,11 @@ body {
     const rows = [];
     let row = [];
     let used = 0;
-    const gap = 6;
-    const ghostW = 44;
+    const gap = 3;
+    const ghostW = 40;
 
     books.forEach((b) => {
-      const w = b.spineImg ? Math.max(22, Math.min(34, Math.round(spineWidth(b) * 0.68))) : spineWidth(b);
+      const w = spineWidth(b);
       const add = (row.length ? gap : 0) + w;
       if (row.length && used + add > innerW) {
         rows.push(row);
@@ -2096,20 +2107,19 @@ body {
             const b = it.book;
             const len = String(b.title || '').replace(/\s+/g, '').length;
             const pCount = Number(b.pages) || 0;
-            if (b.spineImg) {
-              return `<button type="button" class="spine has-spine-img" data-id="${esc(b.id)}"
-                style="width:${it.w}px;"
-                title="${esc(b.title)}${pCount > 0 ? ` (${pCount}쪽)` : ''}">
-                <img src="${b.spineImg}" alt="${esc(b.title)}">
-              </button>`;
-            }
+            const shortAuthor = String(b.author || '').trim().split(/\s+/)[0] || '';
+            const bandColor = colorForBook(b);
             return `<button type="button" class="spine" data-id="${esc(b.id)}"
-              style="width:${it.w}px;background:${esc(vellumColor(colorForBook(b)))};"
+              style="width:${it.w}px;"
               title="${esc(b.title)}${pCount > 0 ? ` (${pCount}쪽)` : ''}">
-              ${!isLiterature(b.genre) ? '<span class="spine-dot" aria-hidden="true"></span>' : ''}
               <span class="spine-month">${esc(fmtMonthShort(b.month))}</span>
-              <span class="spine-title ${len >= 6 ? 'sm' : ''}">${esc(shortSpineTitle(b.title))}</span>
-              <span class="spine-score">${esc(fmtScore(effectiveScore(b)))}</span>
+              <span class="spine-band" style="background:${esc(bandColor)};">
+                <span class="spine-title ${len >= 6 ? 'sm' : ''}">${esc(shortSpineTitle(b.title))}</span>
+              </span>
+              <span class="spine-foot">
+                ${shortAuthor ? `<span class="spine-author">${esc(shortAuthor.slice(0, 4))}</span>` : ''}
+                <span class="spine-score">${esc(fmtScore(effectiveScore(b)))}</span>
+              </span>
             </button>`;
           }).join('')}
         </div>
@@ -2249,24 +2259,22 @@ body {
     const cov = $('recCover');
     const upBtn = $('uploadCoverBtn');
     const rmBtn = $('removeCoverBtn');
-    const spUpBtn = $('uploadSpineBtn');
-    const spRmBtn = $('removeSpineBtn');
     if (b && b.cover) {
       cov.classList.add('has-img');
       cov.style.background = 'transparent';
+      cov.style.color = '#1F2429';
       cov.innerHTML = `<img src="${b.cover}" alt="${esc(b.title)}">`;
       if (upBtn) upBtn.textContent = '표지 변경';
       if (rmBtn) rmBtn.classList.remove('hidden');
     } else {
       cov.classList.remove('has-img');
-      cov.style.background = displayColor(colorForBook(b));
+      cov.style.background = colorForBook(b);
+      cov.style.color = '#FFFBF5';
       cov.innerHTML = '';
       cov.textContent = shortSpineTitle(b ? b.title : '');
       if (upBtn) upBtn.textContent = '표지 사진';
       if (rmBtn) rmBtn.classList.add('hidden');
     }
-    if (spUpBtn) spUpBtn.textContent = (b && b.spineImg) ? '책등 변경' : '책등 사진';
-    if (spRmBtn) spRmBtn.classList.toggle('hidden', !(b && b.spineImg));
   }
 
   function compressSpineImage(file, maxH = 420, quality = 0.85) {
@@ -2393,34 +2401,6 @@ body {
       render();
     } catch (_) {
       alert('사진을 불러오지 못했어. 다른 사진으로 다시 시도해 봐!');
-    }
-  };
-  $('uploadSpineBtn').onclick = () => $('recSpineInput').click();
-  $('removeSpineBtn').onclick = () => {
-    if (!activeBookId) return;
-    let cur = null;
-    try { cur = JSON.parse(safeGet(BOOK_PREFIX + activeBookId) || 'null'); } catch (_) {}
-    if (!cur) return;
-    cur.spineImg = '';
-    safeSet(BOOK_PREFIX + activeBookId, JSON.stringify(cur));
-    renderRecordCover(cur);
-    render();
-  };
-  $('recSpineInput').onchange = async (e) => {
-    const file = e.target.files && e.target.files[0];
-    e.target.value = '';
-    if (!file || !activeBookId) return;
-    try {
-      const dataUrl = await compressSpineImage(file, 640, 0.88);
-      let cur = null;
-      try { cur = JSON.parse(safeGet(BOOK_PREFIX + activeBookId) || 'null'); } catch (_) {}
-      if (!cur) return;
-      cur.spineImg = dataUrl;
-      safeSet(BOOK_PREFIX + activeBookId, JSON.stringify(cur));
-      renderRecordCover(cur);
-      render();
-    } catch (_) {
-      alert('책등 사진을 불러오지 못했어. 다른 사진으로 다시 시도해 봐!');
     }
   };
 
