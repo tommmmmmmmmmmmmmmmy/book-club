@@ -2102,6 +2102,10 @@ body {
     return base.map((t) => ({ q: t.q, a: '', answers: {} }));
   }
 
+  function todayKST() {
+    return new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Seoul' });
+  }
+
   function renderRecordTopics(b) {
     const el = $('recTopics');
     if (!Array.isArray(b.topics) || b.topics.length === 0) {
@@ -2113,7 +2117,7 @@ body {
       return;
     }
 
-    const today = new Date().toISOString().slice(0, 10);
+    const today = todayKST();
     const hasFutureDate = Boolean(b.meetingDate && today < b.meetingDate);
     const unlocked = Boolean(b.deepRevealed) || !hasFutureDate;
 
@@ -2161,7 +2165,7 @@ body {
     // Deep discussion topics — revealed only on/after meetingDate or when deepRevealed === true
     const deep = Array.isArray(b.deepTopics) ? b.deepTopics : [];
     if (deep.length > 0) {
-      const today = new Date().toISOString().slice(0, 10);
+      const today = todayKST();
       const isRevealed = Boolean(b.deepRevealed) || (b.meetingDate && today >= b.meetingDate);
       if (isRevealed) {
         el.innerHTML += `<div class="rec-label" style="margin:14px 0 8px;">깊은 토론 의제</div>` + deep.map((d, di) =>
