@@ -2103,17 +2103,17 @@ body {
   function seedFromNotebook() {
     if (safeGet(KEY_SEEDED)) return;
     const seedBooks = [
-      { id: '2026-03-mosun',    month: '2026-03', title: '모순',                  score: 3.26, genre: '문학',   spine: '#6E4548', author: '', review: '', topics: [], quotes: [], comments: [] },
-      { id: '2026-04-byeonsin', month: '2026-04', title: '변신',                  score: 3.16, genre: '문학',   spine: '#3D4F5F', author: '', review: '', topics: [], quotes: [], comments: [] },
-      { id: '2026-05-soyu',     month: '2026-05', title: '소유냐 존재냐',          score: 3.28, genre: '비문학', spine: '#4E6254', author: '', review: '', topics: [], quotes: [], comments: [] },
-      { id: '2026-06-goethe',   month: '2026-06', title: '괴테는 모든 것을 말했다', score: 3.18, genre: '문학',   spine: '#6E5A4F', author: '', review: '', topics: [], quotes: [], comments: [] },
-      { id: '2026-07-faces',    month: '2026-07', title: '얼굴들',                score: 3.86, genre: '문학',   spine: '#5B626A', author: '', review: '', topics: [], quotes: [], comments: [] },
-      { id: '2026-08-midnight', month: '2026-08', title: '미드나잇 라이브러리',     score: 3.56, genre: '문학',   spine: '#544B63', author: '', review: '', topics: [], quotes: [], comments: [] },
-      { id: '2026-09-nolonger', month: '2026-09', title: '인간실격',              score: 2.00, genre: '문학',   spine: '#2F3640', author: '', review: '', topics: [], quotes: [], comments: [] },
-      { id: '2026-10-phil',     month: '2026-10', title: '최소한의 서양철학사',     score: 2.60, genre: '비문학', spine: '#4E6254', author: '', review: '', topics: [], quotes: [], comments: [] },
-      { id: '2026-11-theo',     month: '2026-11', title: '테오',                  score: 3.84, genre: '문학',   spine: '#6E5A4F', author: '', review: '', topics: [], quotes: [], comments: [] },
-      { id: '2026-12-stoner',   month: '2026-12', title: '스토너',                score: 2.90, genre: '문학',   spine: '#6E4548', author: '', review: '', topics: [], quotes: [], comments: [] },
-      { id: '2026-12-heaven',   month: '2026-12', title: '영원한 천국',            score: 3.24, genre: '문학',   spine: '#3D4F5F', author: '', review: '', topics: [], quotes: [], comments: [] }
+      { id: '2026-03-mosun',    month: '2026-02', title: '모순',                  score: 3.26, genre: '문학',   spine: '#6E4548', author: '', review: '', topics: [], quotes: [], comments: [] },
+      { id: '2026-04-byeonsin', month: '2026-03', title: '변신',                  score: 3.16, genre: '문학',   spine: '#3D4F5F', author: '', review: '', topics: [], quotes: [], comments: [] },
+      { id: '2026-05-soyu',     month: '2026-04', title: '소유냐 존재냐',          score: 3.28, genre: '비문학', spine: '#4E6254', author: '', review: '', topics: [], quotes: [], comments: [] },
+      { id: '2026-06-goethe',   month: '2026-05', title: '괴테는 모든 것을 말했다', score: 3.18, genre: '문학',   spine: '#6E5A4F', author: '', review: '', topics: [], quotes: [], comments: [] },
+      { id: '2026-07-faces',    month: '2026-06', title: '얼굴들',                score: 3.86, genre: '문학',   spine: '#5B626A', author: '', review: '', topics: [], quotes: [], comments: [] },
+      { id: '2026-08-midnight', month: '2026-07', title: '미드나잇 라이브러리',     score: 3.56, genre: '문학',   spine: '#544B63', author: '', review: '', topics: [], quotes: [], comments: [] },
+      { id: '2026-09-nolonger', month: '2026-08', title: '인간실격',              score: 2.00, genre: '문학',   spine: '#2F3640', author: '', review: '', topics: [], quotes: [], comments: [] },
+      { id: '2026-10-phil',     month: '2026-09', title: '최소한의 서양철학사',     score: 2.60, genre: '비문학', spine: '#4E6254', author: '', review: '', topics: [], quotes: [], comments: [] },
+      { id: '2026-11-theo',     month: '2026-10', title: '테오',                  score: 3.84, genre: '문학',   spine: '#6E5A4F', author: '', review: '', topics: [], quotes: [], comments: [] },
+      { id: '2026-12-heaven',   month: '2026-11', title: '영원한 천국',            score: 3.24, genre: '문학',   spine: '#3D4F5F', author: '', review: '', topics: [], quotes: [], comments: [] },
+      { id: '2026-12-stoner',   month: '2026-12', title: '스토너',                score: 2.90, genre: '문학',   spine: '#6E4548', author: '', review: '', topics: [], quotes: [], comments: [] }
     ];
     seedBooks.forEach((b) => safeSet(BOOK_PREFIX + b.id, JSON.stringify(b)));
     if (!safeGet(KEY_GOALS)) {
