@@ -1924,7 +1924,7 @@ body {
 
     $('recReview').innerHTML = b.review
       ? `<div class="rec-box">${esc(b.review)}</div>`
-      : `<p class="rec-empty">아직 감상평이 없어요. 오른쪽 위 수정에서 적을 수 있어요.</p>`;
+      : `<p class="rec-empty">아직 없음</p>`;
 
     const topics = Array.isArray(b.topics) ? b.topics : [];
     renderRecordTopics(b);
@@ -2113,7 +2113,7 @@ body {
     }
     const topics = b.topics;
     if (!topics.length) {
-      el.innerHTML = `<p class="rec-empty">아직 토론 질문이 없어요. 오른쪽 위 수정에서 추가할 수 있어요.</p>`;
+      el.innerHTML = `<p class="rec-empty">아직 없음</p>`;
       return;
     }
 
