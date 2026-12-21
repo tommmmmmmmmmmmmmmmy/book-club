@@ -220,8 +220,12 @@ body {
   display: flex;
   align-items: flex-end;
   gap: 3px;
-  padding: 6px 10px 0;
+  padding: 6px 8px 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
 }
+.shelf-books::-webkit-scrollbar { display: none; }
 
 /* Solid warm light-oak shelf plank */
 .shelf-line {
@@ -667,6 +671,7 @@ body {
   width: 100%;
   max-width: 560px;
   max-height: 92vh;
+  max-height: 92dvh;
   background: rgb(252 251 248 / .88);
   -webkit-backdrop-filter: blur(22px);
   backdrop-filter: blur(22px);
@@ -703,6 +708,7 @@ body {
 .sheet-body {
   padding: 8px 18px calc(24px + env(safe-area-inset-bottom));
   overflow-y: auto;
+  overflow-x: hidden;
   -webkit-overflow-scrolling: touch;
 }
 
@@ -712,6 +718,11 @@ body {
   gap: 14px;
   align-items: flex-start;
   margin-bottom: 18px;
+  min-width: 0;
+}
+.record-hero > div:last-child {
+  min-width: 0;
+  flex: 1;
 }
 
 .record-cover-wrap {
@@ -903,6 +914,11 @@ body {
   gap: 6px;
   margin-top: 8px;
   align-items: center;
+  flex-wrap: wrap;
+}
+.quote-composer-row .input {
+  min-width: 0;
+  flex: 1;
 }
 
 .quote-composer-row .input {
@@ -1436,6 +1452,125 @@ body {
 }
 
 .hidden { display: none !important; }
+
+/* Mobile viewport polish (<= 480px) so nothing clips or overflows */
+@media (max-width: 480px) {
+  .wrap {
+    padding: calc(14px + env(safe-area-inset-top)) 12px 20px;
+  }
+  .head {
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    padding-bottom: 12px;
+    margin-bottom: 12px;
+  }
+  .title-btn {
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+  .title {
+    font-size: 21px;
+  }
+  .sub {
+    font-size: 12px;
+  }
+  .login-bar {
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .me-pill {
+    min-height: 36px;
+    padding: 0 11px;
+    font-size: 12.5px;
+  }
+  .btn-key {
+    min-height: 36px;
+    padding: 0 12px;
+    font-size: 12.5px;
+  }
+  .tabs {
+    padding: 3px;
+    gap: 3px;
+    margin-bottom: 12px;
+  }
+  .tab-btn {
+    font-size: 13px;
+    min-height: 38px;
+    padding: 0 4px;
+  }
+  .pill {
+    font-size: 12.5px;
+    min-height: 34px;
+    padding: 0 11px;
+  }
+  .sheet-head {
+    padding: 14px 14px 8px;
+  }
+  .sheet-title {
+    font-size: 16.5px;
+    min-width: 0;
+  }
+  .sheet-body {
+    padding: 6px 14px calc(24px + env(safe-area-inset-bottom));
+  }
+  .scores-grid {
+    gap: 4px;
+  }
+  .score-cell {
+    padding: 6px 2px;
+    min-width: 0;
+  }
+  .score-cell-name {
+    font-size: 10.5px;
+  }
+  .score-cell-val {
+    font-size: 12px;
+  }
+  .score-cell-sub {
+    font-size: 9.5px;
+  }
+  .row-2 {
+    gap: 8px;
+  }
+  .slider-head {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .slider-stars {
+    font-size: 16px;
+    letter-spacing: 1px;
+  }
+  .record-meta-title {
+    font-size: 18px;
+  }
+  .gate {
+    padding: 16px 12px;
+  }
+  .gate-card {
+    padding: 22px 16px 20px;
+  }
+  .profile-grid {
+    gap: 8px;
+  }
+  .profile-grid > * {
+    flex: 0 0 calc((100% - 16px) / 3);
+  }
+  .profile-tile {
+    padding: 13px 6px 11px;
+  }
+  .profile-avatar {
+    width: 46px;
+    height: 46px;
+    font-size: 18px;
+  }
+}
+
+@media (max-width: 359px) {
+  .title { font-size: 19px; }
+  .score-cell-val { font-size: 11px; }
+  .btn-key, .me-pill { padding: 0 9px; font-size: 12px; }
+}
 </style>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
@@ -1515,7 +1650,7 @@ body {
 
   <!-- Manual Tab -->
   <section id="planSection" class="hidden">
-    <div style="display:flex;gap:6px;margin-bottom:10px;background:rgba(255,255,255,0.55);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(31,36,41,0.06);padding:4px;border-radius:12px;" role="tablist" aria-label="매뉴얼 탭">
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-bottom:10px;background:rgba(255,255,255,0.55);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(31,36,41,0.06);padding:4px;border-radius:12px;" role="tablist" aria-label="매뉴얼 탭">
       <button type="button" class="tab-btn active" id="mTabRules" role="tab" style="font-size:13px;padding:8px 6px;">기본 규칙</button>
       <button type="button" class="tab-btn" id="mTabVotes" role="tab" style="font-size:13px;padding:8px 6px;">후보 투표</button>
       <button type="button" class="tab-btn" id="mTabGoals" role="tab" style="font-size:13px;padding:8px 6px;">올해 목표</button>
@@ -2072,8 +2207,8 @@ body {
 
   function renderShelves(books) {
     const mount = $('shelvesMount');
-    const cardW = $('shelfCard').clientWidth || 350;
-    const innerW = Math.max(240, cardW - 8);
+    const cardW = $('shelfCard').clientWidth || Math.min(window.innerWidth - 24, 350);
+    const innerW = Math.max(220, cardW - 20);
 
     const rows = [];
     let row = [];
