@@ -313,7 +313,7 @@ body {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 10px 2px 8px;
+  padding: 6px 2px;
   border-top: 1px solid rgb(0 0 0 / .08);
   border-bottom: 1px solid rgb(0 0 0 / .12);
   box-shadow: inset 0 1px 0 rgb(255 255 255 / .18);
@@ -334,36 +334,34 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  overflow: hidden;
-  max-height: 112px;
+  white-space: nowrap;
 }
 
 .spine-title.sm {
   font-size: 10.5px;
-  letter-spacing: -0.01em;
+  letter-spacing: 0;
+}
+
+.spine-title.xs {
+  font-size: 9.5px;
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+
+.spine-title.xxs {
+  font-size: 8.5px;
+  letter-spacing: -0.04em;
+  line-height: 0.98;
 }
 
 .spine-foot {
   width: 100%;
-  padding: 7px 2px 9px;
+  padding: 8px 2px 9px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
+  justify-content: center;
   background: #FAF6EE;
-}
-
-.spine-author {
-  writing-mode: vertical-rl;
-  text-orientation: upright;
-  font-family: "Hahmlet", Georgia, serif;
-  font-size: 8.5px;
-  font-weight: 600;
-  color: #6B6153;
-  letter-spacing: 0.01em;
-  max-height: 36px;
-  overflow: hidden;
-  line-height: 1;
 }
 
 .spine-score {
@@ -2180,8 +2178,7 @@ body {
     return num % 1 === 0 ? num.toFixed(1) : num.toFixed(2).replace(/0$/, '');
   }
   function shortSpineTitle(title) {
-    const clean = String(title || '').replace(/\s+/g, '');
-    return clean.length <= 9 ? clean : clean.slice(0, 8) + '…';
+    return String(title || '').replace(/\s+/g, '');
   }
   function spineWidth(book) {
     const pages = Number(book && book.pages) || 0;
@@ -2240,19 +2237,19 @@ body {
               return `<button type="button" class="ghost-spine" data-ghost="1" aria-label="새 책 꽂기">+</button>`;
             }
             const b = it.book;
-            const len = String(b.title || '').replace(/\s+/g, '').length;
+            const cleanTitle = shortSpineTitle(b.title);
+            const len = cleanTitle.length;
+            const titleSizeCls = len >= 12 ? 'xxs' : (len >= 9 ? 'xs' : (len >= 6 ? 'sm' : ''));
             const pCount = Number(b.pages) || 0;
-            const shortAuthor = String(b.author || '').trim().split(/\s+/)[0] || '';
             const bandColor = colorForBook(b);
             return `<button type="button" class="spine" data-id="${esc(b.id)}"
               style="width:${it.w}px;"
-              title="${esc(b.title)}${pCount > 0 ? ` (${pCount}쪽)` : ''}">
+              title="${esc(b.title)}${b.author ? ` · ${b.author}` : ''}${pCount > 0 ? ` (${pCount}쪽)` : ''}">
               <span class="spine-month">${esc(fmtMonthShort(b.month))}</span>
               <span class="spine-band" style="background:${esc(bandColor)};">
-                <span class="spine-title ${len >= 6 ? 'sm' : ''}">${esc(shortSpineTitle(b.title))}</span>
+                <span class="spine-title ${titleSizeCls}">${esc(cleanTitle)}</span>
               </span>
               <span class="spine-foot">
-                ${shortAuthor ? `<span class="spine-author">${esc(shortAuthor.slice(0, 4))}</span>` : ''}
                 <span class="spine-score">${esc(fmtScore(effectiveScore(b)))}</span>
               </span>
             </button>`;
