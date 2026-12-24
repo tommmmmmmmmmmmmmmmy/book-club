@@ -2184,9 +2184,9 @@ body {
   function spineWidth(book) {
     const pages = Number(book && book.pages) || 0;
     if (pages > 0) {
-      // 150쪽 이하 26px(얄쌍) ~ 560쪽 이상 62px(통통)
-      const ratio = Math.max(0, Math.min(1, (pages - 150) / 410));
-      return Math.round(26 + ratio * 36);
+      // 200쪽 이하 최소 26px, 이후 100쪽당 +10px(1쪽당 +0.1px) 일정 비율 증가
+      const extra = Math.max(0, pages - 200) * 0.1;
+      return Math.round(26 + extra);
     }
     const len = String((book && book.title) || '').replace(/\s+/g, '').length;
     return len >= 8 ? 44 : (len >= 5 ? 38 : 34);
