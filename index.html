@@ -2184,8 +2184,8 @@ body {
   function spineWidth(book) {
     const pages = Number(book && book.pages) || 0;
     if (pages > 0) {
-      // 200쪽 이하 최소 26px, 이후 100쪽당 +10px(1쪽당 +0.1px) 일정 비율 증가
-      const extra = Math.max(0, pages - 200) * 0.1;
+      // 200쪽 이하 최소 26px, 이후 100쪽당 +13px(1쪽당 +0.13px) 일정 비율 증가
+      const extra = Math.max(0, pages - 200) * 0.13;
       return Math.round(26 + extra);
     }
     const len = String((book && book.title) || '').replace(/\s+/g, '').length;
