@@ -366,14 +366,15 @@ body {
 
 .spine-score {
   font-family: "JetBrains Mono", Pretendard, monospace;
-  font-size: 8.5px;
+  font-size: 8px;
   font-weight: 700;
   color: #4A4238;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.04em;
   padding-top: 3px;
   border-top: 1px solid #DFD7C8;
-  width: 68%;
+  width: 78%;
   text-align: center;
+  white-space: nowrap;
 }
 
 .spine-dot {
@@ -2183,11 +2184,12 @@ body {
   function spineWidth(book) {
     const pages = Number(book && book.pages) || 0;
     if (pages > 0) {
-      const ratio = Math.max(0, Math.min(1, (pages - 180) / 380));
-      return Math.round(36 + ratio * 18); // 36px (얇은 책) ~ 54px (두꺼운 책)
+      // 150쪽 이하 26px(얄쌍) ~ 560쪽 이상 62px(통통)
+      const ratio = Math.max(0, Math.min(1, (pages - 150) / 410));
+      return Math.round(26 + ratio * 36);
     }
     const len = String((book && book.title) || '').replace(/\s+/g, '').length;
-    return len >= 8 ? 46 : (len >= 5 ? 43 : 40);
+    return len >= 8 ? 44 : (len >= 5 ? 38 : 34);
   }
 
   const $ = (id) => document.getElementById(id);
